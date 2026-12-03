@@ -3,8 +3,8 @@ reader:
   who: the owner, who owns this project and approves its intent before anything is built
   knows: everything agreed in the grilling conversation; none of the research reports or code
   after_first_screen: he can correct any line or say "go"
-kicker: "Intent brief · draft for your corrections · 3 Dec 2026"
-status: draft
+kicker: "Intent brief · approved · 3 Dec 2026"
+status: approved
 ---
 
 # A household shopping list that buys stock-up items only when they're on sale
@@ -52,6 +52,9 @@ status: draft
 - **"Configuration and setup" is separate from day-to-day use.** Setup starts from the existing Keep list.
 - **Hosting:** Python, SQLite and one mobile web page, as a single Docker service on sloth. Home network only, with no login. "The first version however, can just be local."
 - **Start fresh:** the old 2024 code is removed; git history keeps it.
+- **Can-wait deadline:** 45 days by default (your answer to the form).
+- **No record of who ticked what** for now: "Yes, fine for now".
+- **Build it lean:** "let's not over-engineer this ... let's just get something up and running". No separate plan or review step.
 - _Assumed:_ the delivery list uses one store per delivery, not a split; redirect if wrong.
 - _Assumed:_ a delivery basket holds every buy-now item, plus can-wait items on special at that store or due within a week. The rest keep waiting for their sale; redirect if wrong.
 
@@ -64,34 +67,6 @@ status: draft
 - reading store websites
 - predicting what you're running low on from purchase history
 - stores other than Coles and Woolworths
-
-**Questions for you.**
-
-<QuestionForm
-  questions={[
-    {
-      id: "default-deadline",
-      title: "Default deadline for a 'can wait' item?",
-      subtitle: "Setup gives each can-wait item a deadline; this is the starting value it suggests. A longer one means more items reach a sale, but they sit on the list longer.",
-      mode: "single",
-      options: [
-        { id: "21", label: "21 days", recommended: true, detail: "Research: waiting up to 21 days and buying at the first sale saved about 23% on items that do go on sale" },
-        { id: "30", label: "30 days" },
-        { id: "45", label: "45 days", detail: "Catches nearly every fortnightly half-price item, but means adding things to the list earlier" },
-      ],
-    },
-    {
-      id: "tick-identity",
-      title: "Is it fine that, with no login, the app can't tell whether you or the partner ticked an item?",
-      subtitle: "Knowing who did what can come with Authentik later.",
-      mode: "single",
-      options: [
-        { id: "yes", label: "Yes, fine for now", recommended: true },
-        { id: "no", label: "No, I want each of us named from the start" },
-      ],
-    },
-  ]}
-/>
 
 **Still unknown.**
 
