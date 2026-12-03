@@ -66,6 +66,16 @@ def shop(store):
                            names=lists.GROUPS, st=page_status(c))
 
 
+@app.get("/items")
+def items():
+    """Every item in setup.yaml with today's price of each acceptable product: a check on the setup."""
+    c = conn()
+    setup = setup_file.load()
+    asof = lists.asof_dates(c)
+    rows = [(i, [lists.offer(c, p, asof.get(p.store)) for p in i.products]) for i in setup.items]
+    return render_template("items.html", rows=rows, st=page_status(c))
+
+
 @app.get("/delivery")
 def delivery():
     c = conn()

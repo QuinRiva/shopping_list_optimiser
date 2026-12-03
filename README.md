@@ -24,6 +24,8 @@ rules is in `research/`.
   items leave the list. You can switch to the other store with one tap. Nothing is ever ordered
   or paid for by the app.
 - **Add an item** box, for typing instead of speaking. "2 milk" or "milk x2" sets the quantity.
+- **Items set up and their prices** (`/items`): every item in `setup.yaml` with today's price of each
+  product, to check the setup.
 - The footer shows the date of the prices and whether Keep is being read.
 
 ### The rules, briefly
@@ -45,7 +47,7 @@ It is one Docker Compose service, `shopping-list`, on sloth:
 
 ```sh
 cd ~/shopping_list_optimiser
-docker compose up -d --build     # start, or rebuild after a code change
+docker compose build && docker compose up -d    # start, or rebuild after a code change
 docker compose logs -f           # what it is doing
 docker compose restart           # not needed after editing setup.yaml
 ```
