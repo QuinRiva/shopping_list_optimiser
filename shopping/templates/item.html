@@ -41,7 +41,7 @@
   <ul class="items">{% for o, listed in rs %}
     <li class="result">
       <div class="what">
-        <div class="prod name">{{ o.name }}{% if o.size %} {{ o.size }}{% endif %}</div>
+        <div class="prod name"><a class="ext" href="{{ o.url }}" target="_blank" rel="noopener">{{ o.name }}{% if o.size %} {{ o.size }}{% endif %}</a></div>
         <div class="acts">
         {% if listed and not listed.excluded %}<span class="tag unmatched">listed</span>
         {% else %}
@@ -79,7 +79,7 @@
           {% if o.on_sale %}<span class="tag">{{ "%.0f"|format(o.saving * 100) }}% off</span>{% endif %}
           {% if opt.excluded == "only other brands" %}<span class="tag unmatched">another brand is Only</span>{% endif %}
           {% if opt.added %}<span class="tag unmatched">added</span>{% endif %}</div>
-        <div class="prod">{{ o.name }}{% if o.size %} {{ o.size }}{% endif %}{% if o.price is none %} · no price{% endif %}</div>
+        <div class="prod"><a class="ext" href="{{ o.url }}" target="_blank" rel="noopener">{{ o.name }}{% if o.size %} {{ o.size }}{% endif %}</a>{% if o.price is none %} · no price{% endif %}</div>
         <form method="post" action="{{ action }}/product" class="acts">
           {% if opt.never %}{{ hidden(o.store, o.product_id, "allow") }}<button class="small">Allow again</button>
           {% elif opt.added %}{{ hidden(o.store, o.product_id, "remove") }}<button class="small">Remove</button>

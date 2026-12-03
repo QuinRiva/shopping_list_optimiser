@@ -478,6 +478,7 @@ def test_butter_wrong_product_fixed_on_the_item_page(conn, shop, tmp_path, monke
     assert "Coles Salted Butter" not in client.get("/shop/coles").get_data(as_text=True)
     item_page = client.get("/item/Butter").get_data(as_text=True)
     assert item_page.count("✓ pick") == 2
+    assert 'href="https://www.coles.com.au/product/13" target="_blank"' in item_page
     for path in ("/", "/shop/coles", "/shop/woolies", "/delivery", "/items", "/other", "/item/Butter",
                  "/item/Butter?q=butter"):
         assert client.get(path).status_code == 200, path
@@ -506,3 +507,9 @@ def test_delivery_compares_the_same_items_at_both_stores(conn):
     coles = lists.delivery(conn, s, today + dt.timedelta(days=1), "coles")
     assert [l.item.name for l in coles["lines"]] == ["Cheese", "Salad seeds"]    # cordial held at Coles
     assert coles["totals"] == d["totals"]                                        # same comparison either way
+
+
+def test_products_link_to_the_store_website():
+    assert o(5393910, 1, 1).url == "https://www.coles.com.au/product/5393910"
+    assert lists.Offer("woolies", "223865", "", "", 1, 1, None, False, False).url == \
+        "https://www.woolworths.com.au/shop/productdetails/223865"

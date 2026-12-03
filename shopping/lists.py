@@ -7,6 +7,8 @@ from .entries import normalise, open_entries, other_shops_names
 
 
 # hotprices unit -> (unit shown, how many of that unit's base it holds)
+STORE_URLS = {"coles": "https://www.coles.com.au/product/{id}",
+              "woolies": "https://www.woolworths.com.au/shop/productdetails/{id}"}
 UNITS = {"g": ("kg", 1000), "ml": ("L", 1000), "cm": ("m", 100), "ea": ("each", 1)}
 
 
@@ -23,6 +25,11 @@ class Offer:
     upgrade: bool
     quantity: float | None = None   # pack size in `unit` (hotprices: g, ml, cm or ea)
     unit: str | None = None
+
+    @property
+    def url(self):
+        """The product's page on the store's website."""
+        return STORE_URLS[self.store].format(id=self.product_id)
 
     @property
     def saving(self):
