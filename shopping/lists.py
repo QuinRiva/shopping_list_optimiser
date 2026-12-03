@@ -92,7 +92,8 @@ def classify(conn, setup, entry, store, day, asof):
     other_store = next(s for s in config.STORES if s != store)
     there = [offer(conn, p, asof.get(p.store)) for p in item.at(other_store)]
     best = best_offer(here)
-    no_product = None if here else f"no {config.STORES[store]} product set up"
+    no_product = None if here else (f"from the {item.where}" if item.where
+                                    else f"no {config.STORES[store]} product set up")
 
     if item.kind == "buy-now":
         why = no_product or ("on special" if best and best.on_sale else "")

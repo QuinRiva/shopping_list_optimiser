@@ -17,7 +17,7 @@
       <div class="price {{ 'sale' if o.on_sale }}">{{ o.price|money }}
         {% if o.usual and o.price is not none and o.usual != o.price %}<div class="why">usually {{ o.usual|money }}</div>{% endif %}</div>
     </li>
-  {% else %}<li><div class="what empty">No products: a plain list entry.</div></li>
+  {% else %}<li><div class="what empty">No products: a plain list entry{% if item.where %}, from the {{ item.where }}{% endif %}.</div></li>
   {% endfor %}
   </ul>
 {% endfor %}

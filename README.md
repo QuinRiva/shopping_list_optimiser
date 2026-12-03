@@ -83,10 +83,13 @@ If the file has a mistake, the page shows the error and keeps using the last goo
   otherwise the cheapest acceptable one.
 - An item said by voice that matches no name or alias still shows on the list, marked
   **not matched yet**. Add an alias, or a new item, to match it.
-- The file was drafted from the Keep history (330 ticked items): 206 items, 153 with products and 53
-  list-only (named on the list, no price). The judgement calls in it are in
-  `plans/shopping-optimiser-v1/setup-review.mdx`.
-- An item with `products: []` is list-only: it shows by name under Needed, with no price.
+- The file was drafted from the Keep history (330 ticked items) and corrected with the owner's answers to
+  `plans/shopping-optimiser-v1/setup-review.mdx`: 212 items, 172 with products and 40 list-only.
+- An item with `products: []` is list-only: it shows by name under Needed, with no price. Add
+  `where: pharmacy` (or `vet`, `pet store`) and the page says "from the pharmacy" instead of
+  "no Coles product set up".
+- An item with no product marked preferred at a store (soft drink, berries, crackers) shows whatever
+  is on special there, otherwise the cheapest; the list of acceptable products is the variety.
 
 To find product ids, draft entries from names and paste the output into `setup.yaml`, then check it:
 

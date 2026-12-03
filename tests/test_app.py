@@ -226,6 +226,15 @@ def test_shopping_groups_and_delivery(conn):
     assert "milk" not in left and "kale chips" not in left
 
 
+def test_list_only_item_says_where_to_buy(conn):
+    s = setup_file.parse({"items": [{"name": "Polaramine", "where": "pharmacy", "products": []},
+                                    {"name": "Wine", "products": []}]})
+    entries.add(conn, "polaramine", "manual")
+    entries.add(conn, "wine", "manual")
+    why = {l.item.name: l.why for l in lists.shopping(conn, s, "coles")["needed"]}
+    assert why == {"Polaramine": "from the pharmacy", "Wine": "no Coles product set up"}
+
+
 def test_sale_chance_reflects_history(conn):
     today = db.now().date()
     put_history(conn, "coles", 2, sale_every(14, 7, 400), today)

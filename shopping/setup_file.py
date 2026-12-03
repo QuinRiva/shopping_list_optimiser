@@ -28,6 +28,7 @@ class Item:
     deadline_days: int
     quantity: int
     products: list = field(default_factory=list)
+    where: str = None    # list-only items bought elsewhere: "pharmacy", "vet", "pet store"
 
     def at(self, store):
         return [p for p in self.products if p.store == store]
@@ -66,7 +67,8 @@ def parse(data):
                 raise ValueError(f"{name}: store must be one of {', '.join(config.STORES)}, not {p['store']!r}")
             products.append(Product(p["store"], str(p["id"]), str(p.get("name", "")), bool(p.get("preferred"))))
         item = Item(name, [str(a) for a in raw.get("aliases") or []], kind,
-                    int(raw.get("deadline_days", defaults["deadline_days"])), int(raw.get("quantity", 1)), products)
+                    int(raw.get("deadline_days", defaults["deadline_days"])), int(raw.get("quantity", 1)), products,
+                    str(raw["where"]) if raw.get("where") else None)
         items.append(item)
         for alias in [name, *item.aliases]:
             for key in {normalise(alias), normalise(alias).rstrip("s")}:
