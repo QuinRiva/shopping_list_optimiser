@@ -18,7 +18,7 @@ def keep_loop():
         try:
             n = inbox.poll(c)
             if n:
-                log.info("moved %d item(s) in from Keep", n)
+                log.info("%s %d new item(s) from Keep", "moved" if config.KEEP_CLEAR else "copied", n)
         finally:
             c.close()
         time.sleep(config.KEEP_POLL_SECONDS)

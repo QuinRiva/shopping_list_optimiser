@@ -80,7 +80,25 @@ def test_keep_waits_for_token(conn, tmp_path):
     assert db.get_status(conn, "keep")[0].startswith("waiting for the Keep token")
 
 
-def test_keep_moves_items_in_and_clears_them(conn, tmp_path):
+@pytest.fixture
+def keep_clear(monkeypatch):
+    monkeypatch.setattr(config, "KEEP_CLEAR", True)
+
+
+def test_keep_read_only_by_default_never_changes_keep(conn, tmp_path):
+    server = {"k1": "cordial", "k2": "2 milk"}
+    inbox = keep.Inbox(keep_factory=lambda: FakeKeep(server), secrets_path=secrets(tmp_path))
+    assert inbox.poll(conn) == 2
+    assert inbox.poll(conn) == 0                            # no duplicates on the next poll
+    assert server == {"k1": "cordial", "k2": "2 milk"}      # Keep untouched
+    assert sorted(r["text"] for r in entries.open_entries(conn)) == ["cordial", "milk"]
+    del server["k1"]                                        # someone ticks cordial in Keep
+    inbox.poll(conn)
+    assert [r["text"] for r in entries.open_entries(conn)] == ["milk"]
+    assert "read-only" in db.get_status(conn, "keep")[0]
+
+
+def test_keep_moves_items_in_and_clears_them(conn, tmp_path, keep_clear):
     server = {"k1": "cordial", "k2": "2 milk", "k3": "kale chips"}
     inbox = keep.Inbox(keep_factory=lambda: FakeKeep(server), secrets_path=secrets(tmp_path))
     assert inbox.poll(conn) == 3
@@ -92,7 +110,7 @@ def test_keep_moves_items_in_and_clears_them(conn, tmp_path):
     assert db.get_status(conn, "keep")[0].startswith("ok")
 
 
-def test_keep_never_loses_or_duplicates_when_delete_fails(conn, tmp_path):
+def test_keep_never_loses_or_duplicates_when_delete_fails(conn, tmp_path, keep_clear):
     server = {"k1": "cordial"}
     inbox = keep.Inbox(keep_factory=lambda: FakeKeep(server), secrets_path=secrets(tmp_path))
     FakeKeep.fail_sync = True
@@ -108,7 +126,7 @@ def test_keep_never_loses_or_duplicates_when_delete_fails(conn, tmp_path):
     assert len(entries.open_entries(conn)) == 1
 
 
-def test_keep_item_not_deleted_if_db_write_fails(conn, tmp_path, monkeypatch):
+def test_keep_item_not_deleted_if_db_write_fails(conn, tmp_path, monkeypatch, keep_clear):
     server = {"k1": "cordial"}
     inbox = keep.Inbox(keep_factory=lambda: FakeKeep(server), secrets_path=secrets(tmp_path))
     monkeypatch.setattr(entries, "add", lambda *a, **k: (_ for _ in ()).throw(OSError("disk full")))

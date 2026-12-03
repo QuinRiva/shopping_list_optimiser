@@ -117,8 +117,14 @@ says "Keep: waiting for the Keep token" and the rest of the app works normally (
    and paste the cookie when asked. The script swaps it for a master token, checks that it can read
    Keep, prints the lists it can see, and saves `secrets/keep.json` (readable only by its owner,
    never in git).
-5. Within three minutes the footer shows `Keep: ok: reading 'Shopping list'`, and items on the Keep
-   list move into the app and disappear from Keep.
+5. Within three minutes the footer shows `Keep: ok: copying from 'Shopping List' (read-only)`, and
+   unticked items on the Keep list appear in the app.
+
+**Read-only by default.** While the app is being tried out, Keep stays the household's real list:
+the app copies unticked items in and never changes Keep. An item ticked or removed in Keep is closed
+in the app; ticking in the app does not touch Keep. When everyone has moved to the app, set
+`KEEP_CLEAR: "1"` in `compose.yaml` and run `docker compose up -d`; from then on items are moved
+out of Keep (Keep becomes an empty inbox), as the notes below describe.
 
 Notes:
 
@@ -127,7 +133,7 @@ Notes:
 - The list is found by its title, "Shopping list" (any case); set `KEEP_LIST_TITLE` in
   `compose.yaml` if it is called something else.
 - If Google rejects the token later (the footer says so), repeat the steps above.
-- Only unticked Keep items are moved in. Ticked items in Keep are left alone; they are the history
+- With `KEEP_CLEAR` on, only unticked Keep items are moved in. Ticked items in Keep are left alone; they are the history
   that the full setup draft will be built from.
 - Nothing is lost between Keep and the app: an item is saved in the app's database before it is
   deleted from Keep, and an item seen twice is only added once.

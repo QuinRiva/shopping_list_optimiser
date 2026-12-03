@@ -4,6 +4,9 @@ Order matters so that nothing is lost: each item is committed to SQLite (with it
 is deleted from Keep. If the delete never reaches Google, the next poll sees the item again, finds
 its Keep id already recorded and simply deletes it again. Ticked (checked) Keep items are history
 and are left alone.
+
+Unless KEEP_CLEAR is on, nothing in Keep is ever changed: unticked items are copied in once, and an
+app entry whose Keep items have all been ticked or removed in Keep is closed here.
 """
 import json
 
@@ -62,6 +65,8 @@ class Inbox:
             if lst is None:
                 set_status(conn, "keep", f"error: no Keep list called '{config.KEEP_LIST_TITLE}' is shared with {secrets['email']}")
                 return 0
+            if not config.KEEP_CLEAR:
+                return self._mirror(conn, lst)
             moved = 0
             for item in list(lst.unchecked):
                 text = (item.text or "").strip()
@@ -81,3 +86,25 @@ class Inbox:
                 msg = f"the Keep token was rejected ({msg}); get a new one (README)"
             set_status(conn, "keep", f"error: {msg}")
             return 0
+
+    def _mirror(self, conn, lst):
+        """Read-only: copy new unticked items in; close entries whose Keep items are all gone."""
+        live = set()
+        copied = 0
+        for item in list(lst.unchecked):
+            text = (item.text or "").strip()
+            if not text:
+                continue
+            live.add(item.id)
+            known = conn.execute("SELECT 1 FROM keep_ingested WHERE keep_id = ?", (item.id,)).fetchone()
+            entries.add(conn, text, "keep", keep_id=item.id)
+            copied += 0 if known else 1
+        gone = [r["entry_id"] for r in conn.execute(
+            "SELECT k.entry_id, group_concat(k.keep_id, char(31)) AS ids FROM keep_ingested k "
+            "JOIN entries e ON e.id = k.entry_id WHERE e.done_at IS NULL GROUP BY k.entry_id")
+            if not live.intersection(r["ids"].split(chr(31)))]
+        if gone:
+            entries.finish(conn, gone, "keep")
+        set_status(conn, "keep", f"ok: copying from '{lst.title}' (read-only)"
+                   + (f", {copied} new" if copied else "") + (f", {len(gone)} ticked in Keep" if gone else ""))
+        return copied

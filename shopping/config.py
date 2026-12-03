@@ -15,6 +15,9 @@ PORT = int(os.environ.get("PORT", "8788"))
 
 # Which Keep list is the inbox (case-insensitive title match).
 KEEP_LIST_TITLE = os.environ.get("KEEP_LIST_TITLE", "Shopping list")
+# Off (the default): Keep is only read, never changed; an item ticked or removed in Keep closes it here.
+# On: items are moved out of Keep into the app (Keep becomes an empty inbox).
+KEEP_CLEAR = os.environ.get("KEEP_CLEAR", "0") == "1"
 KEEP_POLL_SECONDS = int(os.environ.get("KEEP_POLL_SECONDS", "180"))
 
 # hotprices publishes about 23:45 UTC (10:45 Sydney summer time); refresh after this local hour.

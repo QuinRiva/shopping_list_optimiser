@@ -13,6 +13,7 @@ services:
       SETUP_FILE: /repo/setup.yaml
       KEEP_SECRETS: /secrets/keep.json
       KEEP_LIST_TITLE: Shopping list
+      KEEP_CLEAR: "0"           # "1" moves items out of Keep; leave 0 until the household is using the app
     volumes:
       - ./data:/data
       - ./secrets:/secrets
