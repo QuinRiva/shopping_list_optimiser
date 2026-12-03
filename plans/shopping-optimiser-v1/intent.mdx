@@ -48,7 +48,9 @@ status: approved
   - **Buy now:** no waiting.
   - **Can wait:** has a deadline in days, and is held for a likely sale.
 
-  Each item's kind, deadline, usual quantity and acceptable products (one marked preferred, across both stores) live in the setup file. A number said by voice overrides the usual quantity.
+  Each item's kind, deadline, usual quantity and acceptable products (across both stores) live in the setup file. A number said by voice overrides the usual quantity.
+- **Picking a product:** "in general we buy the cheapest products, but we'll pay a little more to get the more expensive one, if it's heavily discounted", and "I normally just by the best value per unit volume". So the lowest unit price wins, and a product marked as an upgrade wins when it is within 20% of that ("Make it 20%").
+- **Other shops:** pharmacy, vet and pet-store items, and anything marked "not a supermarket thing", sit on their own list rather than the Coles and Woolworths pages.
 - **"Configuration and setup" is separate from day-to-day use.** Setup starts from the existing Keep list.
 - **Hosting:** Python, SQLite and one mobile web page, as a single Docker service on sloth. Home network only, with no login. "The first version however, can just be local."
 - **Start fresh:** the old 2024 code is removed; git history keeps it.
