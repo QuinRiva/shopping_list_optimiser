@@ -46,6 +46,26 @@ CREATE TABLE IF NOT EXISTS other_shops(
   other INTEGER NOT NULL,
   at TEXT NOT NULL
 );
+-- Corrections made on an item's page, on top of setup.yaml (the app never writes that file). Keyed by the
+-- item's name (normalised) and the brand or product, so they survive a re-draft of the file.
+-- rule: never | ok | prefer | only (see choices.py)
+CREATE TABLE IF NOT EXISTS brand_rules(
+  item TEXT NOT NULL,
+  brand TEXT NOT NULL,          -- catalogue.brand_key of the product names
+  rule TEXT NOT NULL,
+  at TEXT NOT NULL,
+  PRIMARY KEY(item, brand)
+);
+CREATE TABLE IF NOT EXISTS product_rules(
+  item TEXT NOT NULL,
+  store TEXT NOT NULL,
+  product_id TEXT NOT NULL,
+  name TEXT NOT NULL,           -- the hotprices name, for an added product
+  added INTEGER NOT NULL,       -- 1: added from the store's range (not in setup.yaml)
+  never INTEGER NOT NULL,       -- 1: excluded on its own
+  at TEXT NOT NULL,
+  PRIMARY KEY(item, store, product_id)
+);
 CREATE TABLE IF NOT EXISTS status(key TEXT PRIMARY KEY, value TEXT, at TEXT);
 """
 

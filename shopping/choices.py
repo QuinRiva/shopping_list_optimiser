@@ -1,0 +1,146 @@
+"""Corrections made on an item's page, applied on top of setup.yaml (which the app never writes).
+
+- A brand of an item is Never (excluded), OK (competes on unit price), Prefer (an upgrade: bought
+  when within the item's margin of the cheapest) or Only (at a store where the item has a product of
+  that brand, every other brand is excluded). With no choice made, setup.yaml's upgrade marks stand.
+- A product can be excluded on its own (Never), and a product from either store's range can be added.
+
+Choices are keyed by item name, brand and product id, so they survive a re-draft of setup.yaml.
+"""
+from dataclasses import dataclass, replace
+
+from . import catalogue, config, prices
+from .db import now
+from .entries import normalise
+from .setup_file import Product, Setup
+
+RULES = ("never", "ok", "prefer", "only")
+
+
+@dataclass
+class Option:
+    """One product of an item, and what the item's choices make of it."""
+    product: Product          # with the upgrade mark the choices give it
+    brand: str                # as shown
+    brand_key: str
+    added: bool               # added on the page, not in setup.yaml
+    never: bool               # excluded on its own
+    excluded: str = None      # why it is left out: "never", "brand never", "only other brands"
+
+
+def _rows(conn, item):
+    k = normalise(item.name)
+    brands = {r["brand"]: r["rule"] for r in conn.execute("SELECT brand, rule FROM brand_rules WHERE item = ?", (k,))}
+    products = {(r["store"], r["product_id"]): r for r in conn.execute("SELECT * FROM product_rules WHERE item = ?", (k,))}
+    return brands, products
+
+
+def options(conn, item):
+    """Every product of `item` (from setup.yaml and added), and the brand rules: ([Option], {brand_key: rule})."""
+    brand_rules, rows = _rows(conn, item)
+    listed = [(p, False) for p in item.products]
+    seen = {(p.store, p.id) for p in item.products}
+    listed += [(Product(r["store"], r["product_id"], r["name"]), True)
+               for key, r in rows.items() if r["added"] and key not in seen]
+    out = []
+    for p, added in listed:
+        name = p.name or (prices.product_info(conn, p.store, p.id) or {"name": ""})["name"]
+        r = rows.get((p.store, p.id))
+        b = catalogue.brand_key(name)
+        rule = brand_rules.get(b)
+        up = {"prefer": True, "ok": False}.get(rule, p.upgrade)
+        o = Option(replace(p, upgrade=up), catalogue.brand(name), b, added, bool(r and r["never"]))
+        o.excluded = "never" if o.never else ("brand never" if rule == "never" else None)
+        out.append(o)
+    only = {b for b, rule in brand_rules.items() if rule == "only"}
+    for store in config.STORES:
+        here = [o for o in out if o.product.store == store and not o.excluded]
+        if any(o.brand_key in only for o in here):
+            for o in here:
+                if o.brand_key not in only:
+                    o.excluded = "only other brands"
+    return out, brand_rules
+
+
+def brand_state(brand_key, opts, brand_rules):
+    """The state a brand's control shows: its choice, or what setup.yaml amounts to."""
+    if brand_key in brand_rules:
+        return brand_rules[brand_key]
+    mine = [o for o in opts if o.brand_key == brand_key]
+    return "prefer" if mine and all(o.product.upgrade for o in mine) else "ok"
+
+
+def apply(conn, setup):
+    """The setup with every item's choices applied: excluded products dropped, added ones in."""
+    if not conn.execute("SELECT 1 FROM brand_rules UNION ALL SELECT 1 FROM product_rules LIMIT 1").fetchone():
+        return setup
+    items = []
+    for item in setup.items:
+        opts, _ = options(conn, item)
+        items.append(replace(item, products=[o.product for o in opts if not o.excluded]))
+    by_id = {id(a): b for a, b in zip(setup.items, items)}
+    return Setup(setup.defaults, items, {k: by_id[id(v)] for k, v in setup.index.items()}, setup.error)
+
+
+def wanted(conn, setup):
+    """Every (store, product id) whose prices are kept: setup.yaml's and those added on item pages."""
+    return setup.products() | {(r["store"], r["product_id"]) for r in conn.execute(
+        "SELECT store, product_id FROM product_rules WHERE added = 1")}
+
+
+# --- making choices ---------------------------------------------------------------------------
+
+def set_brand(conn, item, brand_key, rule):
+    if rule not in RULES:
+        raise ValueError(rule)
+    with conn:
+        conn.execute("INSERT OR REPLACE INTO brand_rules VALUES (?, ?, ?, ?)",
+                     (normalise(item.name), brand_key, rule, now().isoformat()))
+
+
+def _set_product(conn, item, store, pid, **cols):
+    k, pid = normalise(item.name), str(pid)
+    with conn:
+        conn.execute("INSERT OR IGNORE INTO product_rules(item, store, product_id, name, added, never, at) "
+                     "VALUES (?, ?, ?, '', 0, 0, ?)", (k, store, pid, now().isoformat()))
+        for col, v in cols.items():
+            conn.execute(f"UPDATE product_rules SET {col} = ?, at = ? WHERE item = ? AND store = ? AND product_id = ?",
+                         (v, now().isoformat(), k, store, pid))
+
+
+def set_never(conn, item, store, pid, never=True):
+    _set_product(conn, item, store, pid, never=int(never))
+
+
+def add(conn, item, store, pid):
+    """Add a product from the store's range to the item (and fetch its prices now)."""
+    p = catalogue.get(store, pid)
+    if p is None:
+        raise KeyError(f"{store} has no product {pid}")
+    if (store, str(pid)) not in {(x.store, x.id) for x in item.products}:
+        _set_product(conn, item, store, pid, added=1, name=p["name"])
+    _set_product(conn, item, store, pid, never=0)
+    prices.add_product(conn, store, pid)
+
+
+def remove(conn, item, store, pid):
+    """Take an added product off the item again."""
+    with conn:
+        conn.execute("DELETE FROM product_rules WHERE item = ? AND store = ? AND product_id = ?",
+                     (normalise(item.name), store, str(pid)))
+
+
+def use_only(conn, item, store, pid):
+    """Add a product and exclude everything else listed for the item at that store: the fix for a wrong pick."""
+    add(conn, item, store, pid)
+    opts, brand_rules = options(conn, item)
+    mine = next(o for o in opts if o.product.store == store and o.product.id == str(pid))
+    for o in opts:
+        if o.product.store == store and o is not mine and not o.never:
+            set_never(conn, item, store, o.product.id)
+    if brand_rules.get(mine.brand_key) == "never":
+        # lift the brand's Never, keeping its other products out one by one
+        for o in opts:
+            if o.brand_key == mine.brand_key and o is not mine:
+                set_never(conn, item, o.product.store, o.product.id)
+        set_brand(conn, item, mine.brand_key, "ok")

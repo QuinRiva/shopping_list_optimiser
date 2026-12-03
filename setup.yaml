@@ -25,6 +25,8 @@
 #              ("Not a supermarket thing" on the shop page does the same for one name, remembered by
 #              the app, not written here.)
 #   An item with no products ("products: []") is list-only: it shows by name, with no price.
+#   Choices made on an item's page in the app (a brand Never / OK / Prefer / Only, a product left out
+#   or added from the stores' range) are kept by the app on top of this file and win over it.
 #
 # Items said by voice that match no name or alias still appear on the list, as "not matched yet".
 
@@ -338,14 +340,16 @@ items:
       - {store: woolies, id: 726067, name: Toscano Brioche Burger Buns 4 pack}
 
   - name: Butter   # × 2
-    aliases: [lurpak, salted butter]
+    # the owner: "this is lurpak spreadable, not lurpak butter - it's the spreadable stuff used on toast which is a
+    # butter blend and can't be substituted for buttor." So Lurpak Spreadable only, any size (not Lighter).
+    aliases: [lurpak, salted butter, spreadable, lurpak spreadable, spreadable butter]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 5394129, name: Lurpak Butter Slightly Salted 250g, upgrade: true}
-      - {store: coles, id: 210160, name: Coles Salted Butter 500g}
-      - {store: woolies, id: 223867, name: Lurpak Butter Slightly Salted Butter 250g, upgrade: true}
-      - {store: woolies, id: 48650, name: Woolworths Salted Butter 500g}
+      - {store: coles, id: 5393910, name: Lurpak Butter Spreadable Slightly Salted 250g}
+      - {store: coles, id: 5376659, name: Lurpak Butter Spreadable Slightly Salted 400g}
+      - {store: woolies, id: 223865, name: Lurpak Butter Spreadable Slightly Salted 250g}
+      - {store: woolies, id: 87702, name: Lurpak Butter Spreadable Slightly Salted 400g}
 
   - name: Celery   # × 2
     kind: buy-now

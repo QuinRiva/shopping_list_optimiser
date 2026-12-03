@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block body %}
+{% macro price(o) %}
+  <div class="price {{ 'sale' if o.on_sale }}">{% if o.price is not none %}{{ o.price|money }}
+    {% if o.on_sale %}<div class="why">was {{ o.usual|money }}</div>{% endif %}
+    {% include "unit_price.html" %}{% endif %}</div>
+{% endmacro %}
+{% macro hidden(store, id, do) %}
+  <input type="hidden" name="store" value="{{ store }}"><input type="hidden" name="id" value="{{ id }}">
+  <input type="hidden" name="do" value="{{ do }}"><input type="hidden" name="back" value="{{ back }}">
+  {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+{% endmacro %}
+{% set action = "/item/" ~ item.name|urlencode %}
+<nav><a href="{{ back }}">← {{ back_label }}</a></nav>
+<h1>{{ item.name }} <small class="qty">{{ "buy now" if item.kind == "buy-now" else "can wait " ~ item.deadline_days ~ " days" }} · usually {{ item.quantity }}</small></h1>
+
+<h2>Today's pick</h2>
+<ul class="items">
+{% for s, label in stores_labels() %}{% set o = picks[s] %}
+  <li>
+    <div class="what">
+      <div class="name">{{ label }}{% if o and o.on_sale %} <span class="tag">{{ "%.0f"|format(o.saving * 100) }}% off</span>{% endif %}</div>
+      <div class="prod">{% if o %}{{ o.name }}{% if o.size %} {{ o.size }}{% endif %}{% else %}nothing: search below to add a product{% endif %}</div>
+    </div>
+    {% if o %}{{ price(o) }}{% endif %}
+  </li>
+{% endfor %}
+</ul>
+
+<h2 id="search">Wrong product? Find the right one</h2>
+<form class="add" method="get" action="{{ action }}#search">
+  <input type="hidden" name="back" value="{{ back }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search Coles and Woolworths" autocomplete="off" enterkeyhint="search">
+  <button class="btn">Search</button>
+</form>
+{% if results %}
+  {% for s, label in stores_labels() %}{% set rs, total = results[s] %}
+  <h3>{{ label }} <small>{{ total }} found{% if total > rs|length %}, first {{ rs|length }}: add a word to narrow it{% endif %}</small></h3>
+  {% if rs %}
+  <ul class="items">{% for o, listed in rs %}
+    <li class="result">
+      <div class="what">
+        <div class="prod name">{{ o.name }}{% if o.size %} {{ o.size }}{% endif %}</div>
+        <div class="acts">
+        {% if listed and not listed.excluded %}<span class="tag unmatched">listed</span>
+        {% else %}
+          <form method="post" action="{{ action }}/product">{{ hidden(s, o.product_id, "add") }}<button class="small">Add</button></form>
+        {% endif %}
+          <form method="post" action="{{ action }}/product">{{ hidden(s, o.product_id, "only") }}<button class="small strong">Use only this</button></form>
+        </div>
+      </div>
+      {{ price(o) }}
+    </li>
+  {% endfor %}</ul>
+  {% else %}<div class="empty">Nothing at {{ label }} has all those words.</div>{% endif %}
+  {% endfor %}
+  <p class="status">Add: it competes with the products listed. Use only this: it replaces everything listed at that store.</p>
+{% endif %}
+
+<h2>Brands</h2>
+<p class="status" style="margin:0 0 8px">Never: not bought. OK: the cheapest per kg or litre wins. Prefer: bought when at most {{ margin }} dearer. Only: no other brand at that store. ✓ is today's pick.</p>
+{% for key, label, state, rs in brands %}
+<section class="brand" id="brand-{{ key|replace(' ', '-') }}">
+  <div class="brandhead">
+    <b>{{ label }}</b>
+    <form class="seg" method="post" action="{{ action }}/brand">
+      <input type="hidden" name="brand" value="{{ key }}"><input type="hidden" name="back" value="{{ back }}">
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      {% for r, text in (("never", "Never"), ("ok", "OK"), ("prefer", "Prefer"), ("only", "Only")) %}
+        <button name="rule" value="{{ r }}" class="{{ 'on ' ~ r if state == r }}" {% if state == r %}aria-pressed="true"{% endif %}>{{ text }}</button>
+      {% endfor %}
+    </form>
+  </div>
+  <ul class="items">{% for opt, o in rs %}
+    <li id="p-{{ o.store }}-{{ o.product_id }}" class="{{ 'out' if opt.excluded }}">
+      <div class="what">
+        <div class="name">{{ stores[o.store] }}{% if o is sameas picks[o.store] %} <span class="pick">✓ pick</span>{% endif %}
+          {% if o.on_sale %}<span class="tag">{{ "%.0f"|format(o.saving * 100) }}% off</span>{% endif %}
+          {% if opt.excluded == "only other brands" %}<span class="tag unmatched">another brand is Only</span>{% endif %}
+          {% if opt.added %}<span class="tag unmatched">added</span>{% endif %}</div>
+        <div class="prod">{{ o.name }}{% if o.size %} {{ o.size }}{% endif %}{% if o.price is none %} · no price{% endif %}</div>
+        <form method="post" action="{{ action }}/product" class="acts">
+          {% if opt.never %}{{ hidden(o.store, o.product_id, "allow") }}<button class="small">Allow again</button>
+          {% elif opt.added %}{{ hidden(o.store, o.product_id, "remove") }}<button class="small">Remove</button>
+          {% else %}{{ hidden(o.store, o.product_id, "never") }}<button class="small">Never this one</button>{% endif %}
+        </form>
+      </div>
+      {{ price(o) }}
+    </li>
+  {% endfor %}</ul>
+</section>
+{% else %}
+<div class="empty">No products yet{% if item.where %}: bought at the {{ item.where }}{% endif %}. Search above to add one.</div>
+{% endfor %}
+<p class="status">Choices here are kept by the app, on top of setup.yaml, and apply to the Coles, Woolworths and delivery lists straight away.</p>
+{% endblock %}

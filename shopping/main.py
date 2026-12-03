@@ -5,7 +5,7 @@ import time
 
 from waitress import serve
 
-from . import config, db, keep, prices, setup_file
+from . import choices, config, db, keep, prices, setup_file
 from .web import app
 
 log = logging.getLogger("shopping")
@@ -31,13 +31,13 @@ def prices_loop():
         wait = 5 * 60
         c = db.connect()
         try:
-            setup = setup_file.load()
+            wanted = choices.wanted(c, setup_file.load())
             now = db.now()
             due_today = now.hour >= config.PRICE_REFRESH_HOUR and done_day != now.date()
             # never-seen products get their history straight away, from the cached dump if there is one
-            if due_today or setup.products() != done_products:
-                prices.refresh(c, setup, max_age_hours=6 if due_today else 24)
-                done_products = setup.products()
+            if due_today or wanted != done_products:
+                prices.refresh(c, wanted, max_age_hours=6 if due_today else 24)
+                done_products = wanted
                 if due_today:
                     done_day = now.date()
                 log.info("prices refreshed: %s", db.get_status(c, "prices")[0])

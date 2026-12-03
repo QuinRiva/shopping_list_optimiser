@@ -38,12 +38,30 @@
   button.tick { width: 34px; height: 34px; flex: none; border: 2px solid var(--accent); border-radius: 9px; background:var(--card);
                 color: var(--accent); font-size: 1.1rem; line-height: 1; cursor: pointer; }
   li.gone button.tick { background: var(--accent); color: var(--on-accent); }
-  input[type=text], input[type=date] { font-size: 1rem; padding: 10px; border:1px solid var(--line); border-radius: 10px; width: 100%; background: var(--card); color: var(--fg); }
+  input[type=text], input[type=date], input[type=search] { font-size: 1rem; padding: 10px; border:1px solid var(--line); border-radius: 10px; width: 100%; background: var(--card); color: var(--fg); }
   form.add { display:flex; gap: 8px; margin: 10px 0; }
   .btn { font-size: 1rem; padding: 10px 16px; border: 0; border-radius: 10px; background: var(--accent); color:var(--on-accent); font-weight:600; }
   .btn.wide { width: 100%; padding: 14px; margin-top: 14px; }
   button.small { font-size: .78rem; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
                  color: var(--muted); cursor: pointer; }
+  button.small.strong { color: var(--fg); border-color: var(--muted); font-weight: 600; }
+  a.item, a.plain { text-decoration: none; }
+  a.item:after { content: " ›"; color: var(--muted); font-weight: normal; }
+  h3 { font-size: .95rem; margin: 14px 0 6px; }
+  h3 small { color: var(--muted); font-weight: normal; }
+  .acts { display:flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+  .acts button.small { padding: 7px 10px; }
+  li.result .name { color: var(--fg); font-weight: normal; }
+  .brand { margin: 14px 0; }
+  .brandhead { display:flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 6px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+  .seg button { border: 0; background: none; color: var(--fg); font-size: .85rem; padding: 9px 11px; min-width: 52px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .seg button.on.never { background: var(--sale); color: var(--bg); }
+  .pick { color: var(--accent); font-weight: 600; }
+  li.out .what .name, li.out .what .prod, li.out .price { opacity: .45; }
+  li.out .prod { text-decoration: line-through; }
   .empty { color: var(--muted); font-size: .9rem; padding: 4px 2px; }
   footer, .status { color: var(--muted); font-size: .82rem; margin-top: 24px; }
   .warn { background:var(--warn-bg); border-radius: 10px; padding: 8px 10px; font-size: .9rem; margin: 8px 0; }

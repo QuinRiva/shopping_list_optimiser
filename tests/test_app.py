@@ -1,5 +1,6 @@
 """Run with: python -m pytest tests   (no network; Keep is a fake object)"""
 import datetime as dt
+import gzip
 import json
 
 import pytest
@@ -330,3 +331,153 @@ def test_other_shops_move_remember_and_undo(conn):
     entries.set_other_shops(conn, "Polaramine", False)
     assert on_shop_page() == ["Cat litter", "Polaramine"]
     assert other() == {"other shops": ["Fish food"]}
+
+
+# --- corrections on an item's page ----------------------------------------------------------
+
+from shopping import catalogue, choices, web  # noqa: E402
+
+
+def dump_entry(store, pid, name, price, quantity, unit="g"):
+    return {"id": pid, "name": name, "price": price, "priceHistory": [{"date": "2026-01-01", "price": price}],
+            "unit": unit, "quantity": quantity, "store": store}
+
+
+CATALOGUE = {
+    "coles": [dump_entry("coles", 11, "Coles Salted Butter", 5.00, 500),                      # $10/kg
+              dump_entry("coles", 12, "Lurpak Butter Slightly Salted", 2.90, 250),            # $11.60/kg
+              dump_entry("coles", 13, "Lurpak Butter Spreadable Slightly Salted", 5.20, 250),  # $20.80/kg
+              dump_entry("coles", 14, "Lurpak Butter Spreadable Slightly Salted", 9.00, 400),  # $22.50/kg
+              dump_entry("coles", 15, "Western Star Butter", 6.50, 500)],                     # $13/kg
+    "woolies": [dump_entry("woolies", 21, "Woolworths Salted Butter", 5.00, 500),
+                dump_entry("woolies", 22, "Lurpak Butter Slightly Salted Butter", 3.00, 250),
+                dump_entry("woolies", 23, "Lurpak Butter Spreadable Slightly Salted", 6.50, 250),
+                dump_entry("woolies", 24, "Head & Shoulders Shampoo", 13.00, 850, "ml")],
+}
+
+BUTTER = {"items": [{"name": "Butter", "aliases": ["lurpak"], "kind": "buy-now", "products": [
+    {"store": "coles", "id": 11, "name": "Coles Salted Butter 500g"},
+    {"store": "coles", "id": 12, "name": "Lurpak Butter Slightly Salted 250g"},
+    {"store": "coles", "id": 15, "name": "Western Star Butter 500g"},
+    {"store": "woolies", "id": 21, "name": "Woolworths Salted Butter 500g"},
+    {"store": "woolies", "id": 22, "name": "Lurpak Butter Slightly Salted Butter 250g", "upgrade": True}]}]}
+
+
+@pytest.fixture
+def shop(conn, tmp_path, monkeypatch):
+    """A fake hotprices catalogue for both stores, with every product's price stored."""
+    hp = tmp_path / "hotprices"
+    hp.mkdir()
+    for store, products in CATALOGUE.items():
+        with gzip.open(hp / f"{store}.json.gz", "wt") as f:
+            json.dump(products, f)
+    monkeypatch.setattr(config, "HOTPRICES_DIR", hp)
+    monkeypatch.setattr(prices, "_wayback", lambda *a: None)
+    catalogue._cache["stamp"] = None
+    s = setup_file.parse(BUTTER)
+    prices.refresh(conn, s.products())
+    entries.add(conn, "butter", "manual")
+    return s
+
+
+def pick(conn, s, store):
+    line = lists.shopping(conn, choices.apply(conn, s), store)["needed"][0]
+    return line.offer.product_id if line.offer else None
+
+
+def test_brand_guess():
+    assert catalogue.brand("Head & Shoulders Clean & Balanced Shampoo") == "Head & Shoulders"
+    assert catalogue.brand("Mt Franklin Still Water") == "Mt Franklin"
+    assert catalogue.brand("Lurpak Butter Spreadable") == "Lurpak"
+    assert catalogue.brand_key("Cottee's Jam") == catalogue.brand_key("Cottees Jam") == "cottees"
+
+
+@pytest.mark.parametrize("brand,rule,coles,woolies", [
+    (None, None, "11", "22"),              # setup: cheapest per kg at Coles; Lurpak is an upgrade within 20% at Woolworths
+    ("lurpak", "prefer", "12", "22"),      # $11.60/kg is within 20% of $10/kg
+    ("lurpak", "ok", "11", "21"),          # OK overrides setup.yaml's upgrade mark
+    ("lurpak", "never", "11", "21"),
+    ("coles", "never", "12", "22"),        # next cheapest per kg after the store brand
+    ("western", "only", "15", "22"),       # Only applies where the brand is sold; Woolworths keeps its pick
+    ("lurpak", "only", "12", "22"),
+])
+def test_brand_rules(conn, shop, brand, rule, coles, woolies):
+    item = shop.items[0]
+    if brand:
+        choices.set_brand(conn, item, brand, rule)
+    assert (pick(conn, shop, "coles"), pick(conn, shop, "woolies")) == (coles, woolies)
+    opts, rules = choices.options(conn, item)
+    if brand:
+        assert choices.brand_state(brand, opts, rules) == rule
+    else:
+        assert choices.brand_state("lurpak", opts, rules) == "ok"            # mixed: one store's Lurpak is an upgrade
+        assert choices.brand_state("woolworths", opts, rules) == "ok"
+
+
+def test_never_one_product_and_allow_again(conn, shop):
+    item = shop.items[0]
+    choices.set_never(conn, item, "coles", "11")
+    assert pick(conn, shop, "coles") == "12"
+    assert pick(conn, shop, "woolies") == "22"                                  # other store untouched
+    choices.set_never(conn, item, "coles", "11", False)
+    assert pick(conn, shop, "coles") == "11"
+
+
+def test_add_from_the_catalogue(conn, shop):
+    item = shop.items[0]
+    assert catalogue.search("lurpak spreadable")["coles"] == (
+        [p for p in catalogue._load()["products"] if p["id"] in ("13", "14")], 2)
+    choices.add(conn, item, "woolies", 23)
+    assert prices.history(conn, "woolies", "23") is not None                   # priced straight away
+    assert ("woolies", "23") in choices.wanted(conn, shop)                     # and kept up to date daily
+    choices.set_brand(conn, item, "lurpak", "only")
+    choices.set_never(conn, item, "woolies", "22")
+    assert pick(conn, shop, "woolies") == "23"
+    choices.remove(conn, item, "woolies", 23)
+    assert pick(conn, shop, "woolies") is None or pick(conn, shop, "woolies") == "21"
+
+
+def test_choices_win_over_setup_and_survive_a_redraft(conn, shop, tmp_path):
+    item = shop.items[0]
+    choices.set_brand(conn, item, "woolworths", "never")
+    choices.set_never(conn, item, "coles", "11")
+    # a re-drafted setup.yaml: same item name, products in another order, a new alias
+    redrafted = setup_file.parse({"items": [{**BUTTER["items"][0], "aliases": ["lurpak", "spreadable"],
+                                             "products": list(reversed(BUTTER["items"][0]["products"]))}]})
+    c2 = db.connect(tmp_path / "t.sqlite")                                     # a fresh connection, as after a restart
+    assert pick(c2, redrafted, "coles") == "12" and pick(c2, redrafted, "woolies") == "22"
+    c2.close()
+
+
+def test_butter_wrong_product_fixed_on_the_item_page(conn, shop, tmp_path, monkeypatch):
+    """Butter picks block butter; search "lurpak spreadable" and Use only this at each store."""
+    setup_path = tmp_path / "setup.yaml"
+    import yaml
+    setup_path.write_text(yaml.safe_dump(BUTTER))
+    monkeypatch.setattr(config, "SETUP_FILE", setup_path)
+    monkeypatch.setattr(config, "DB_FILE", tmp_path / "t.sqlite")
+    setup_file._cache.update(mtime=None, setup=None)
+    client = web.app.test_client()
+
+    shop_page = client.get("/shop/coles").get_data(as_text=True)
+    assert 'href="/item/Butter?back=' in shop_page and "Coles Salted Butter" in shop_page
+
+    page = client.get("/item/Butter?q=lurpak+spreadable&back=/shop/coles").get_data(as_text=True)
+    assert "Lurpak Butter Spreadable Slightly Salted" in page and "Use only this" in page
+    for store, pid in (("coles", "13"), ("woolies", "23")):
+        r = client.post("/item/Butter/product", data={"store": store, "id": pid, "do": "only",
+                                                      "back": "/shop/coles", "q": "lurpak spreadable"})
+        assert r.status_code == 303 and r.headers["Location"].startswith("/item/Butter?")
+    # the other Lurpak Spreadable size competes again with an Add
+    assert client.post("/item/Butter/product", data={"store": "coles", "id": "14", "do": "add"}).status_code == 303
+
+    assert pick(conn, setup_file.load(), "coles") == "13"                      # $20.80/kg beats $22.50/kg
+    assert pick(conn, setup_file.load(), "woolies") == "23"
+    assert "Lurpak Butter Spreadable" in client.get("/shop/coles").get_data(as_text=True)
+    assert "Coles Salted Butter" not in client.get("/shop/coles").get_data(as_text=True)
+    item_page = client.get("/item/Butter").get_data(as_text=True)
+    assert item_page.count("✓ pick") == 2
+    for path in ("/", "/shop/coles", "/shop/woolies", "/delivery", "/items", "/other", "/item/Butter",
+                 "/item/Butter?q=butter"):
+        assert client.get(path).status_code == 200, path
+    assert client.get("/item/Nope").status_code == 404

@@ -27,9 +27,21 @@ rules is in `research/`.
   pages. Items set up with `where:` land here, and so does anything moved with **Not a supermarket
   thing** on the Coles or Woolworths page. The app remembers that name (in its database, never in
   `setup.yaml`), so the same item lands here next time, from Keep too. **Back to supermarket** undoes it.
+- **An item's page** (tap an item's name or product on the Coles or Woolworths page, or on `/items`):
+  - **Today's pick** at each store.
+  - **Wrong product? Find the right one:** searches both stores' whole range (the hotprices files the
+    app already downloads). **Add** puts a product alongside the listed ones; **Use only this** adds it
+    and leaves out everything else listed at that store, the two-tap fix for a completely wrong pick.
+  - **Brands:** the item's products grouped by brand (guessed from the product name), each brand with
+    **Never** (not bought), **OK** (competes on unit price), **Prefer** (an upgrade: bought when at most
+    20% dearer) or **Only** (no other brand at a store where this brand is listed). Each product also
+    has **Never this one** (and **Allow again**); a product added from the search has **Remove**.
+  - These choices are kept in the app's database, on top of `setup.yaml` (which the app never writes),
+    keyed by item name, brand and product id, so they survive a re-draft of the file. They change the
+    Coles, Woolworths and delivery lists straight away.
 - **Add an item** box, for typing instead of speaking. "2 milk" or "milk x2" sets the quantity.
-- **Items set up and their prices** (`/items`): every item in `setup.yaml` with today's price of each
-  product, to check the setup.
+- **Items set up and their prices** (`/items`): every item in `setup.yaml` (with the item pages'
+  choices applied) and today's price of each product, to check the setup.
 - The footer shows the date of the prices and whether Keep is being read.
 
 ### The rules, briefly

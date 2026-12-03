@@ -1,4 +1,5 @@
-"""Prices from hotprices.org, copied daily into the app's own history for the products in setup.yaml.
+"""Prices from hotprices.org, copied daily into the app's own history for the products in setup.yaml
+(and any added on an item's page).
 
 hotprices drops a product's whole history when one daily scrape misses it, so the app keeps one row
 per product per day and never overwrites it. The first time a product is seen, its history is filled
@@ -67,31 +68,40 @@ def _daily_rows(store, pid, history, end):
     return rows
 
 
-def refresh(conn, setup, max_age_hours=6):
-    """Fetch today's dumps and store the day's prices of every product named in the setup file."""
-    wanted = setup.products()
+def refresh(conn, wanted, max_age_hours=6):
+    """Fetch today's dumps and store the day's prices of every wanted (store, product id)."""
     notes = []
     for store, label in config.STORES.items():
         ids = {pid for s, pid in wanted if s == store}
         dump = load_dump(fetch_dump(store, max_age_hours))
-        asof = dump_date(dump)
-        end = dt.date.fromisoformat(asof)
-        missing = sorted(ids - set(dump))
-        with conn:
-            for pid in ids & set(dump):
-                x = dump[pid]
-                conn.execute(
-                    "INSERT INTO products(store, product_id, name, quantity, unit, last_seen) VALUES (?,?,?,?,?,?) "
-                    "ON CONFLICT(store, product_id) DO UPDATE SET name=excluded.name, quantity=excluded.quantity, "
-                    "unit=excluded.unit, last_seen=excluded.last_seen",
-                    (store, pid, x["name"], x.get("quantity"), x.get("unit"), asof))
-                conn.executemany("INSERT OR IGNORE INTO prices VALUES (?,?,?,?)",
-                                 _daily_rows(store, pid, x["priceHistory"], end))
-        _wayback(conn, store, ids)
-        set_status(conn, f"prices_{store}", asof)
+        missing = _store(conn, store, ids, dump)
+        set_status(conn, f"prices_{store}", dump_date(dump))
         if missing:
             notes.append(f"{label} has no product {', '.join(missing)} today")
     set_status(conn, "prices", "; ".join(notes) or "ok")
+
+
+def add_product(conn, store, pid):
+    """Store one product's prices straight away (a product added on an item's page), from the cached dump."""
+    _store(conn, store, {str(pid)}, load_dump(fetch_dump(store, max_age_hours=24 * 7)))
+
+
+def _store(conn, store, ids, dump):
+    """Store today's prices of `ids` from `dump`, with their history the first time. Returns the ids missing."""
+    asof = dump_date(dump)
+    end = dt.date.fromisoformat(asof)
+    with conn:
+        for pid in ids & set(dump):
+            x = dump[pid]
+            conn.execute(
+                "INSERT INTO products(store, product_id, name, quantity, unit, last_seen) VALUES (?,?,?,?,?,?) "
+                "ON CONFLICT(store, product_id) DO UPDATE SET name=excluded.name, quantity=excluded.quantity, "
+                "unit=excluded.unit, last_seen=excluded.last_seen",
+                (store, pid, x["name"], x.get("quantity"), x.get("unit"), asof))
+            conn.executemany("INSERT OR IGNORE INTO prices VALUES (?,?,?,?)",
+                             _daily_rows(store, pid, x["priceHistory"], end))
+    _wayback(conn, store, ids)
+    return sorted(ids - set(dump))
 
 
 def _wayback(conn, store, ids):

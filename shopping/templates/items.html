@@ -3,9 +3,9 @@
 {% block body %}
 <nav><a href="/">← List</a></nav>
 <h1>Items set up <small class="qty">{{ rows|length }}</small></h1>
-<p class="status" style="margin-top:0">From setup.yaml; edit that file to change them. At each store the cheapest per kg, litre or each is bought, unless an <i>upgrade</i> costs at most {{ margin }} more; ✓ marks today's pick.</p>
+<p class="status" style="margin-top:0">From setup.yaml, with the choices made on each item's page (tap an item to change them). At each store the cheapest per kg, litre or each is bought, unless an <i>upgrade</i> costs at most {{ margin }} more; ✓ marks today's pick.</p>
 {% for item, offers in rows %}
-  <h2>{{ item.name }} <small>{{ item.kind }}{% if item.kind == "can-wait" %}, {{ item.deadline_days }} days{% endif %} · usually {{ item.quantity }}</small></h2>
+  <h2><a class="item" href="/item/{{ item.name|urlencode }}?back=/items">{{ item.name }}</a> <small>{{ item.kind }}{% if item.kind == "can-wait" %}, {{ item.deadline_days }} days{% endif %} · usually {{ item.quantity }}</small></h2>
   <ul class="items">
   {% for o in offers %}
     <li>
