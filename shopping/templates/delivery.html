@@ -10,16 +10,19 @@
 </form>
 
 <p>
-  <b>{{ stores[b.store] }}</b>{% if not chosen %} is cheaper{% endif %}{% if b.common %}:
-  {% for s, label in stores.items() %}{{ label }} {{ b.totals[s]|money }}{{ " vs " if not loop.last }}{% endfor %}
-  for the {{ b.common }} item{{ "s" if b.common != 1 }} both stores have{% endif %}.
-  {% for s, label in stores.items() if s != b.store %}<a href="/delivery?date={{ day.isoformat() }}&store={{ s }}">Use {{ label }} instead</a>{% endfor %}
+  {% set other = (stores.keys()|reject("equalto", b.store)|first) %}
+  {% if b.common %}{% set diff = b.totals[other] - b.totals[b.store] %}
+  <b>{{ stores[b.store] }}</b>{% if diff > 0.005 %} is {{ diff|money }} cheaper{% elif diff < -0.005 %} is {{ (-diff)|money }} dearer{% else %} costs the same{% endif %}
+  for the same {{ b.common }} item{{ "s" if b.common != 1 }}: {% for s, label in stores.items() %}{{ label }} {{ b.totals[s]|money }}{{ " vs " if not loop.last }}{% endfor %}
+  (everything either trolley would take that both stores have a price for).
+  {% else %}<b>{{ stores[b.store] }}</b>: no item on the list has a price at both stores, so there is nothing to compare.{% endif %}
+  <a href="/delivery?date={{ day.isoformat() }}&store={{ other }}">Use {{ stores[other] }} instead</a>
 </p>
 
 <form method="post" action="/ordered">
   <input type="hidden" name="store" value="{{ b.store }}">
   <input type="hidden" name="date" value="{{ day.isoformat() }}">
-  <h2>Add to the {{ stores[b.store] }} trolley <small>{{ b.lines|length }} · about {{ b.total|money }}</small></h2>
+  <h2>Add to the {{ stores[b.store] }} trolley <small>{{ b.lines|length }} · {% if b.priced %}about {{ b.total|money }}{% if b.unpriced %} for {{ b.priced }}, {{ b.unpriced }} not priced{% endif %}{% else %}none priced{% endif %}</small></h2>
   {% if b.lines %}
   <ul class="items">
   {% for l in b.lines %}

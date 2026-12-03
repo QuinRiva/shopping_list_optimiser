@@ -208,15 +208,24 @@ def shopping(conn, setup, store, day=None):
 
 
 def delivery(conn, setup, day, store=None):
-    """The basket for a delivery on `day`: one store, whichever is cheaper for the items both can supply."""
+    """The basket for a delivery on `day`: one store, whichever is cheaper for the same items.
+
+    The stores' baskets differ (an item on special at one store is bought there but held at the other), so
+    they are compared on the same items: everything either basket would take, at each store's price today,
+    counting only the items both stores have a price for.
+    """
     views = {s: shopping(conn, setup, s, day) for s in config.STORES}
     baskets = {s: v["needed"] + v["grab"] for s, v in views.items()}
-    costs = {s: {l.entry["id"]: l.cost for l in b if l.cost is not None} for s, b in baskets.items()}
+    wanted = {l.entry["id"] for b in baskets.values() for l in b}
+    costs = {s: {l.entry["id"]: l.cost for g in v.values() for l in g if l.cost is not None and l.entry["id"] in wanted}
+             for s, v in views.items()}
     common = set.intersection(*(set(c) for c in costs.values()))
     totals = {s: sum(c[i] for i in common) for s, c in costs.items()}
     if store is None:
-        # cheaper on the shared items; if nothing is shared, the store that can price more of the basket
+        # cheaper on the same items; if nothing is priced at both, the store that can price more of the basket
         store = min(config.STORES, key=lambda s: (totals[s] if common else 0, -len(costs[s])))
-    return {"store": store, "lines": baskets[store], "holding": views[store]["holding"],
+    lines = baskets[store]
+    priced = [l for l in lines if l.cost is not None]
+    return {"store": store, "lines": lines, "holding": views[store]["holding"],
             "common": len(common), "totals": totals,
-            "total": sum(l.cost for l in baskets[store] if l.cost is not None)}
+            "total": sum(l.cost for l in priced), "priced": len(priced), "unpriced": len(lines) - len(priced)}

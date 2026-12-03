@@ -62,6 +62,7 @@ class FakeKeep:
 @pytest.fixture
 def conn(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    prices._hist_cache.clear()      # keyed by product, not by database: one test's history must not leak into another
     c = db.connect(tmp_path / "t.sqlite")
     yield c
     c.close()
@@ -481,3 +482,27 @@ def test_butter_wrong_product_fixed_on_the_item_page(conn, shop, tmp_path, monke
                  "/item/Butter?q=butter"):
         assert client.get(path).status_code == 200, path
     assert client.get("/item/Nope").status_code == 404
+
+
+def test_delivery_compares_the_same_items_at_both_stores(conn):
+    """Cordial is on special at Woolworths, so Woolworths' trolley takes it and Coles holds it: the stores are
+    compared on the same items anyway, cordial at Coles' price today included."""
+    today = db.now().date()
+    s = setup_file.parse({"items": [
+        {"name": "Cheese", "products": [{"store": "coles", "id": 1}, {"store": "woolies", "id": 2}]},
+        {"name": "Cordial", "kind": "can-wait", "products": [{"store": "coles", "id": 3}, {"store": "woolies", "id": 4}]},
+        {"name": "Salad seeds", "products": []}]})
+    put_history(conn, "coles", 1, [(400, 10.0)], today)
+    put_history(conn, "woolies", 2, [(400, 10.0)], today)
+    put_history(conn, "coles", 3, [(400, 5.70)], today)                             # never on sale at Coles
+    put_history(conn, "woolies", 4, sale_every(200, 7, 400, full=5.90, sale=2.95, on_sale_today=True), today)
+    for t in ("cheese", "cordial", "salad seeds"):
+        entries.add(conn, t, "manual")
+
+    d = lists.delivery(conn, s, today + dt.timedelta(days=1))
+    assert d["store"] == "woolies"
+    assert d["common"] == 2 and d["totals"] == {"coles": 15.70, "woolies": 12.95}
+    assert (d["total"], d["priced"], d["unpriced"]) == (12.95, 2, 1)             # salad seeds has no price
+    coles = lists.delivery(conn, s, today + dt.timedelta(days=1), "coles")
+    assert [l.item.name for l in coles["lines"]] == ["Cheese", "Salad seeds"]    # cordial held at Coles
+    assert coles["totals"] == d["totals"]                                        # same comparison either way
