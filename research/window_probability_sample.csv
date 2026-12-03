@@ -1,0 +1,55 @@
+store,id,name,category,brand_type,p14_overall,p14_first_half,p14_second_half,p21_overall,p21_first_half,p21_second_half,p30_overall,p30_first_half,p30_second_half,p45_overall,p45_first_half,p45_second_half
+coles,6875280,Bickford's Lemon Cordial,cordial,brand,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+woolies,362446,Cottee's Raspberry Cordial Raspberry,cordial,brand,0.55,0.4,0.79,0.7,0.56,0.92,0.79,0.67,0.98,0.88,0.8,1.0
+coles,9693915,Moccona Classic Medium Roast Instant Coffee,coffee,brand,0.79,0.76,0.83,0.86,0.84,0.9,0.91,0.88,0.97,0.97,0.96,1.0
+coles,2125460,Nescafe Blend 43 Smooth & Creamy Instant Coffee,coffee,brand,0.69,0.68,0.69,0.84,0.83,0.85,0.94,0.92,0.97,1.0,1.0,1.0
+woolies,800325,Nescafe Blend 43 Smooth & Creamy Instant Coffee Jar,coffee,brand,0.67,0.53,0.83,0.78,0.64,0.94,0.86,0.74,1.0,0.93,0.87,1.0
+woolies,341166,Moccona Freeze Dried Instant Coffee Espresso Style Bold & Intense,coffee,brand,0.52,0.28,0.88,0.58,0.36,0.93,0.65,0.43,1.0,0.71,0.52,1.0
+woolies,94147,Lavazza Espresso Barista Gran Crema Coffee Beans,coffee,brand,0.62,0.72,0.55,0.76,0.8,0.73,0.84,0.86,0.84,0.93,0.92,0.94
+woolies,17950,Woolworths Essentials Instant Coffee Granulated,coffee,home,0.01,0.03,0.0,0.02,0.04,0.0,0.03,0.06,0.0,0.04,0.08,0.0
+coles,304752,Twinings English Breakfast Tea Bags 100 Pack,tea,brand,0.85,0.74,0.98,0.9,0.82,1.0,0.94,0.89,1.0,0.97,0.95,1.0
+woolies,72618,Twinings English Breakfast Tea Bags Tea Bags,tea,brand,0.99,0.99,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+woolies,587911,Lipton Quality Black Tea Bags,tea,brand,0.21,0.17,0.25,0.3,0.25,0.36,0.38,0.33,0.44,0.49,0.44,0.55
+woolies,617101,Woolworths Essentials Black Tea Bags,tea,home,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+woolies,237418,Cobram Estate Classic Extra Virgin Olive Oil,olive oil,brand,0.29,0.23,0.35,0.38,0.3,0.45,0.49,0.42,0.56,0.68,0.61,0.75
+coles,5607376,Coles Extra Virgin Olive Oil,olive oil,home,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+woolies,903638,Woolworths Australian Extra Virgin Olive Oil,olive oil,home,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+coles,206196,San Remo Spaghetti No 5,pasta,brand,0.01,0.0,0.02,0.02,0.0,0.04,0.03,0.0,0.05,0.04,0.0,0.08
+woolies,43974,San Remo Spaghetti Pasta No 5,pasta,brand,0.02,0.04,0.0,0.03,0.07,0.0,0.05,0.09,0.0,0.07,0.14,0.0
+coles,3328972,Coles Durum Wheat Pasta Spaghetti,pasta,home,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+woolies,44571,Woolworths Essentials Pasta Spaghetti,pasta,home,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+coles,3774606,Cold Power Laundry Liquid Sensitive,laundry,brand,0.97,0.96,0.97,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+coles,7035604,Dynamo Professional Laundry 7 In 1 Liquid,laundry,brand,0.95,0.94,0.97,0.98,0.97,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+coles,5004891,OMO Ultimate Laundry Liquid Detergent 40 Washes,laundry,brand,0.62,0.66,0.57,0.77,0.83,0.7,0.84,0.91,0.76,0.92,0.98,0.83
+woolies,682037,Biozet Attack Attack Liquid With Softener,laundry,brand,0.93,1.0,0.86,1.0,1.0,0.99,1.0,1.0,1.0,1.0,1.0,1.0
+woolies,386082,Cold Power PLUS Odour Fighter Laundry Liquid,laundry,brand,,,,,,,,,,,,
+woolies,618643,Finish Ultimate Dishwashing Tablets Lemon,dishwasher,brand,,,,,,,,,,,,
+coles,3967188,Coles Ultra Dishwasher Tablets,dishwasher,home,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+coles,3055202,Quilton King Size Gold Toilet Tissue 4 Ply,toilet paper,brand,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+woolies,851925,Quilton White 3 Ply Toilet Paper White 180 Sheets,toilet paper,brand,,,,,,,,,,,,
+coles,8494505,Kellogg's Corn Flakes Breakfast Cereal,cereal,brand,0.15,0.23,0.06,0.22,0.33,0.1,0.29,0.43,0.15,0.38,0.54,0.2
+coles,4951398,Sanitarium Weet-bix Bites Wild Berry Breakfast Cereal,cereal,brand,0.52,0.48,0.56,0.68,0.64,0.73,0.81,0.75,0.88,0.92,0.87,0.98
+woolies,793114,Weet-Bix Breakfast Cereal,cereal,brand,0.38,0.34,0.43,0.56,0.49,0.62,0.72,0.62,0.82,0.86,0.75,0.98
+woolies,224366,Freedom Classic Corn Flakes Cereal,cereal,brand,0.4,0.29,0.53,0.54,0.4,0.71,0.65,0.51,0.82,0.8,0.66,0.96
+woolies,37562,Uncle Tobys Rolled Oats Quick Porridge Oats Porridge,cereal,brand,0.19,0.19,0.2,0.29,0.28,0.3,0.36,0.34,0.38,0.45,0.43,0.47
+coles,2351709,Cadbury Dairy Milk Chocolate Block,chocolate,brand,0.73,0.89,0.57,0.83,1.0,0.67,0.88,1.0,0.77,0.94,1.0,0.88
+woolies,814479,Cadbury Dairy Milk Chocolate Block,chocolate,brand,0.57,0.33,0.95,0.67,0.46,1.0,0.75,0.6,1.0,0.83,0.72,1.0
+coles,7152550,Lindt Excellence 70% Cocoa Dark Chocolate Block,chocolate,brand,0.48,0.62,0.35,0.62,0.79,0.46,0.72,0.84,0.61,0.86,0.91,0.8
+coles,329607,Arnott's Tim Tam Original Chocolate Biscuits,biscuits,brand,0.52,0.48,0.57,0.65,0.6,0.71,0.75,0.7,0.81,0.87,0.83,0.92
+coles,2349503,Mutti Passata Tomato Puree,canned tomatoes,brand,0.14,0.16,0.11,0.21,0.24,0.18,0.3,0.33,0.27,0.4,0.41,0.4
+woolies,795297,Mutti Passata Tomato Puree,canned tomatoes,brand,0.13,0.12,0.15,0.21,0.2,0.21,0.28,0.27,0.29,0.39,0.34,0.44
+coles,4558967,Ardmona Diced Tomatoes,canned tomatoes,brand,0.03,0.0,0.07,0.04,0.0,0.08,0.05,0.0,0.1,0.05,0.0,0.11
+woolies,517500,Annalisa Diced Tomatoes,canned tomatoes,brand,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+coles,5548754,Coles Italian Diced Tomatoes,canned tomatoes,home,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+coles,9636070,Huggies Ultra Dry Nappies Boys Size 6 (16kg+),nappies,brand,0.03,0.0,0.05,0.04,0.0,0.08,0.06,0.0,0.12,0.09,0.0,0.2
+woolies,724633,Huggies Ultra Dry Nappies Boys Size 5 (13-18kg),nappies,brand,0.05,0.0,0.1,0.08,0.0,0.16,0.1,0.0,0.22,0.14,0.0,0.31
+woolies,740039,BabyLove Nappy Pants Size 5 (12-17kg),nappies,brand,0.44,0.38,0.5,0.58,0.52,0.66,0.73,0.67,0.81,0.9,0.86,0.95
+coles,6894579,Huggies Gentle Cleanse Baby Wipes Fragrance Free,wipes,brand,0.44,0.38,0.52,0.55,0.53,0.57,0.65,0.64,0.66,0.77,0.78,0.76
+woolies,640827,Huggies Gentle Cleanse Baby Wipes Fragrance Free,wipes,brand,0.17,0.05,0.31,0.26,0.08,0.47,0.35,0.12,0.63,0.45,0.17,0.78
+coles,5558736,John West Tuna Olive Oil Blend,tuna,brand,0.63,0.68,0.57,0.76,0.82,0.7,0.85,0.91,0.79,0.95,1.0,0.89
+woolies,340411,John West Tuna Chunks In Springwater Tempter In Springwater,tuna,brand,0.8,0.84,0.77,0.98,1.0,0.96,1.0,1.0,1.0,1.0,1.0,1.0
+coles,5398753,Bega Peanut Butter Smooth,spreads,brand,0.23,0.2,0.26,0.32,0.31,0.35,0.44,0.41,0.48,0.63,0.57,0.73
+coles,3980175,Head & Shoulders Anti-dandruff Shampoo Clean & Balanced,toiletries,brand,0.95,0.96,0.95,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+coles,3401074,Colgate Total Active Prevention Original Toothpaste,toiletries,brand,0.03,0.0,0.07,0.04,0.0,0.09,0.06,0.0,0.13,0.06,0.0,0.14
+coles,5048219,Viva Paper Towel White 180 Sheets,paper towel,brand,0.22,0.0,0.53,0.25,0.0,0.64,0.31,0.0,0.79,0.35,0.01,0.96
+woolies,30756,Glad Cling Wrap 60m,kitchen wrap,brand,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0

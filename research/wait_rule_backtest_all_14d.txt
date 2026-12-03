@@ -1,0 +1,15 @@
+all: 381722 basket days (product x Wednesday, item not on deep sale), deep sale started within 14d on 47%
+  base   Brier 0.198; says wait on 46% of days; right when it says wait 69%; catches 66% of the sales
+  timing Brier 0.240; says wait on 51% of days; right when it says wait 63%; catches 69% of the sales
+  naive  Brier 0.356; says wait on 34% of days; right when it says wait 67%; catches 48% of the sales
+  deferring to the deadline (no prediction) saves 19.1% of the price on average
+interval<28d: 193104 basket days (product x Wednesday, item not on deep sale), deep sale started within 14d on 63%
+  base   Brier 0.198; says wait on 71% of days; right when it says wait 73%; catches 83% of the sales
+  timing Brier 0.233; says wait on 72% of days; right when it says wait 72%; catches 82% of the sales
+  naive  Brier 0.381; says wait on 47% of days; right when it says wait 77%; catches 57% of the sales
+  deferring to the deadline (no prediction) saves 26.5% of the price on average
+interval>=28d: 188618 basket days (product x Wednesday, item not on deep sale), deep sale started within 14d on 31%
+  base   Brier 0.198; says wait on 19% of days; right when it says wait 51%; catches 32% of the sales
+  timing Brier 0.246; says wait on 30% of days; right when it says wait 42%; catches 41% of the sales
+  naive  Brier 0.331; says wait on 21% of days; right when it says wait 44%; catches 30% of the sales
+  deferring to the deadline (no prediction) saves 11.6% of the price on average

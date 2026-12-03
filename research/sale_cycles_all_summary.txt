@@ -1,0 +1,13 @@
+products analysed (>=365 observed days, not weighted): 23547
+  rarely/never deep-discounted: 14219 (60%)
+  irregular: 2660 (11%)
+  predictable (>=60% within 7d): 2638 (11%)
+  too little history: 2194 (9%)
+  loosely periodic: 1836 (8%)
+  coles: rarely/never deep-discounted 64%, predictable (>=60% within 7d) 11%, too little history 10%, irregular 9%, loosely periodic 5%
+  woolies: rarely/never deep-discounted 59%, irregular 12%, predictable (>=60% within 7d) 11%, too little history 9%, loosely periodic 9%
+deep sales per year: median 0.0, share with >=4/yr 28%
+naive-rule hit rate within 7d (products with >=3 predictions, n=7134): median 0.47, p25 0.25, p75 0.71
+products with >=3 predictions and median interval >= 28d: 3466; same-week hit median 0.11 vs chance 0.13; share with same-week hit >= 0.5: 4%
+products with median interval < 28d: 3668; same-week hit median 0.32 vs chance 0.29
+P(deep sale starts within 21d | not on sale now), products with >=3 sales (n=8823): median 0.47, p25 0.24, p75 0.78

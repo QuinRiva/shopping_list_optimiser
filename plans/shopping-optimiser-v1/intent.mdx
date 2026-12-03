@@ -1,0 +1,100 @@
+---
+reader:
+  who: the owner, who owns this project and approves its intent before anything is built
+  knows: everything agreed in the grilling conversation; none of the research reports or code
+  after_first_screen: he can correct any line or say "go"
+kicker: "Intent brief · draft for your corrections · 3 Dec 2026"
+status: draft
+---
+
+# A household shopping list that buys stock-up items only when they're on sale
+
+**Goal.** Replace "no system, completely ad hoc" with a shared list that you and your partner feed by voice, as you do now. It tells whoever is shopping what to buy at Coles or Woolworths today: what's needed, plus list items on special there. It holds back items likely to go on sale before you need them: "we're *only* buying the non-perishables when they're on sale." It should save money and time. A first version that "partially works, that we can iteratively improve upon" beats waiting for a complete one.
+
+**You'll know it works when.**
+
+- You say "Hey Google, add cordial to the shopping list" and within a few minutes cordial is on the app's list and gone from Keep.
+- At Coles on the way home you open the page on your phone, choose "Shopping at Coles", and see three groups:
+  - **Needed:** buy-now items, and can-wait items close to their deadline, each with the product to pick up and its price.
+  - **Worth grabbing:** list items on special there now.
+  - **Holding:** items being kept back because a sale is likely before they're needed, each saying why.
+
+  You tick items as they go in the backpack, and they leave the list.
+- The same works for "Shopping at Woolworths".
+- For a delivery you pick a date. The app shows one store's list for that basket (whichever is cheaper), you add it to the trolley yourself, then tap "ordered" and those items leave the list.
+- An item said by voice that setup hasn't matched still appears on the list, marked "not matched yet", so it is never lost.
+- **Must not:**
+  - lose an item between Keep and the app
+  - book a delivery or pay for anything
+  - read Coles' or Woolworths' websites directly
+  - be reachable from outside the home network
+
+**Approaches in play.**
+
+- **Prices:**
+  - **hotprices.org only**, copied daily into the app's own history so nothing is lost, with specials detected as a drop of 30% or more below the usual price. _Chosen._
+  - Reading the stores' own websites wins if multi-buy deals or the stores' own "on special" flag turn out to be worth it. That would come later, after checking whether either store bans addresses that read their sites.
+- **"Likely on sale before it's needed":** judged from the product's own history, as the share of past windows of that length that held a deep sale. _Chosen;_ research found it reliable. Dropped: predicting the actual sale date, which is no better than chance and isn't needed.
+- **Reading Keep:** directly with the unofficial Keep library, or through the Google Keep Sync add-on in Home Assistant (same library underneath). Either works; whichever proves simpler.
+- **Setup:** an agent drafts a matching file from two years of your Keep history and both stores' product ranges, and you correct it in a review document. _Chosen._ Dropped for now: setup screens in the app, which aren't worth building for something done once.
+- **Delivery:** a list you add to the trolley by hand. _Chosen._ Deferred: filling the Woolworths trolley automatically, which could never work for Coles anyway.
+
+**Decided** (your answers in the interview).
+
+- **Two of you, one list.** "We would both use it." Items arrive the way they do today: "Hey Google add x to the shopping list."
+- **Keep is only the way items come in.** "google keep just ends up being an ingestion mechanism - the actual management would be done by whatever app we build here." The app removes items from Keep once it has them. Keep is read as the bot account (`KEEP_EMAIL`), which the list is shared with: "that account is exclusively set up for bot use".
+- **No stocking up.** No buying beyond what's on the list.
+- **Two kinds of item:**
+  - **Buy now:** no waiting.
+  - **Can wait:** has a deadline in days, and is held for a likely sale.
+
+  Each item's kind, deadline, usual quantity and acceptable products (one marked preferred, across both stores) live in the setup file. A number said by voice overrides the usual quantity.
+- **"Configuration and setup" is separate from day-to-day use.** Setup starts from the existing Keep list.
+- **Hosting:** Python, SQLite and one mobile web page, as a single Docker service on sloth. Home network only, with no login. "The first version however, can just be local."
+- **Start fresh:** the old 2024 code is removed; git history keeps it.
+- _Assumed:_ the delivery list uses one store per delivery, not a split; redirect if wrong.
+- _Assumed:_ a delivery basket holds every buy-now item, plus can-wait items on special at that store or due within a week. The rest keep waiting for their sale; redirect if wrong.
+
+**Not doing (yet).**
+
+- public access on DuckDNS behind Authentik
+- the Wednesday specials alert
+- filling a trolley automatically
+- multi-buy deals
+- reading store websites
+- predicting what you're running low on from purchase history
+- stores other than Coles and Woolworths
+
+**Questions for you.**
+
+<QuestionForm
+  questions={[
+    {
+      id: "default-deadline",
+      title: "Default deadline for a 'can wait' item?",
+      subtitle: "Setup gives each can-wait item a deadline; this is the starting value it suggests. A longer one means more items reach a sale, but they sit on the list longer.",
+      mode: "single",
+      options: [
+        { id: "21", label: "21 days", recommended: true, detail: "Research: waiting up to 21 days and buying at the first sale saved about 23% on items that do go on sale" },
+        { id: "30", label: "30 days" },
+        { id: "45", label: "45 days", detail: "Catches nearly every fortnightly half-price item, but means adding things to the list earlier" },
+      ],
+    },
+    {
+      id: "tick-identity",
+      title: "Is it fine that, with no login, the app can't tell whether you or the partner ticked an item?",
+      subtitle: "Knowing who did what can come with Authentik later.",
+      mode: "single",
+      options: [
+        { id: "yes", label: "Yes, fine for now", recommended: true },
+        { id: "no", label: "No, I want each of us named from the start" },
+      ],
+    },
+  ]}
+/>
+
+**Still unknown.**
+
+- **Does the shared Keep list still hold two years of ticked-off items?** Setup depends on that history. The first read of the list as the bot account settles it. If the history isn't there, setup starts from whatever is on the list now and grows as items arrive.
+- **Does hotprices carry the products you actually buy?** It lists about 23,500 Coles and Woolworths products, but loose fruit and vegetables, deli and meat counter items may be missing or priced per kilogram. Matching your Keep history against it during setup settles which items get a price and which stay as plain list entries.
+- **What happens on a day hotprices doesn't update?** The app keeps the last known prices and says how old they are. Watching how often it misses over the first weeks settles whether that's enough.

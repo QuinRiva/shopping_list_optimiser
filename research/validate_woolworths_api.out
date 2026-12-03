@@ -1,0 +1,28 @@
+ 362446 Cottee's Raspberry Cordial Raspberry     api   2.95 was    5.9 special=True  off=50% | hotprices   2.95 ref    5.9 detected_deep=True
+ 800325 Nescafe Blend 43 Smooth & Creamy Instant api   7.25 was   14.5 special=True  off=50% | hotprices   7.25 ref   14.5 detected_deep=True
+ 341166 Moccona Freeze Dried Instant Coffee Espr api     14 was   23.6 special=True  off=41% | hotprices     14 ref   23.6 detected_deep=True
+  94147 Lavazza Espresso Barista Gran Crema Coff api     30 was     44 special=True  off=32% | hotprices     30 ref   44.0 detected_deep=True
+  17950 Woolworths Essentials Instant Coffee Gra api    6.4 was    6.4 special=False off=0% | hotprices    6.4 ref    6.5 detected_deep=False
+  72618 Twinings English Breakfast Tea Bags Tea  api   13.5 was   13.5 special=False off=0% | hotprices   13.5 ref   13.5 detected_deep=False
+ 587911 Lipton Quality Black Tea Bags            api      7 was      7 special=False off=0% | hotprices      7 ref    7.0 detected_deep=False
+ 617101 Woolworths Essentials Black Tea Bags     api   1.75 was   1.75 special=False off=0% | hotprices   1.75 ref   1.75 detected_deep=False
+ 237418 Cobram Estate Classic Extra Virgin Olive api     25 was     25 special=False off=0% | hotprices     25 ref   25.0 detected_deep=False
+ 903638 Woolworths Australian Extra Virgin Olive api   16.5 was     19 special=True  off=13% | hotprices   16.5 ref   19.0 detected_deep=False
+  43974 San Remo Spaghetti Pasta No 5            api   2.95 was   2.95 special=False off=0% | hotprices   2.95 ref   2.95 detected_deep=False
+  44571 Woolworths Essentials Pasta Spaghetti    api    0.9 was    0.9 special=False off=0% | hotprices    0.9 ref    0.9 detected_deep=False
+ 682037 Biozet Attack Attack Liquid With Softene api     14 was     28 special=True  off=50% | hotprices     14 ref   28.0 detected_deep=True
+ 386082 Cold Power PLUS Odour Fighter Laundry Li api     13 was     26 special=True  off=50% | hotprices     13 ref   26.0 detected_deep=True
+ 618643 Finish Ultimate Dishwashing Tablets Lemo api     40 was     40 special=False off=0% | hotprices     40 ref   40.0 detected_deep=False
+ 851925 Quilton White 3 Ply Toilet Paper White 1 api   13.8 was   13.8 special=False off=0% | hotprices   13.8 ref   13.8 detected_deep=False
+ 793114 Weet-Bix Breakfast Cereal                api      5 was      5 special=False off=0% | hotprices      5 ref    5.0 detected_deep=False
+ 224366 Freedom Classic Corn Flakes Cereal       api    3.6 was      6 special=True  off=40% | hotprices    3.6 ref    6.0 detected_deep=True
+  37562 Uncle Tobys Rolled Oats Quick Porridge O api      5 was    6.5 special=True  off=23% | hotprices      5 ref    6.5 detected_deep=False
+ 814479 Cadbury Dairy Milk Chocolate Block       api      8 was      8 special=False off=0% | hotprices      8 ref    8.0 detected_deep=False
+ 795297 Mutti Passata Tomato Puree               api    4.8 was    4.8 special=False off=0% | hotprices    4.8 ref    4.8 detected_deep=False
+ 517500 Annalisa Diced Tomatoes                  api    2.7 was    2.7 special=False off=0% | hotprices    2.7 ref    2.7 detected_deep=False
+ 724633 Huggies Ultra Dry Nappies Boys Size 5 (1 api     40 was     40 special=False off=0% | hotprices     40 ref   40.0 detected_deep=False
+ 740039 BabyLove Nappy Pants Size 5 (12-17kg)    api     12 was     20 special=True  off=40% | hotprices     12 ref   20.0 detected_deep=True
+ 640827 Huggies Gentle Cleanse Baby Wipes Fragra api   14.5 was   14.5 special=False off=0% | hotprices   14.5 ref   14.5 detected_deep=False
+ 340411 John West Tuna Chunks In Springwater Tem api    2.9 was    2.9 special=False off=0% | hotprices    2.9 ref    2.9 detected_deep=False
+  30756 Glad Cling Wrap 60m                      api    4.6 was    5.4 special=True  off=15% | hotprices    4.6 ref    5.4 detected_deep=False
+detector agrees with API (deep special >=30%) on 27/27

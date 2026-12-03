@@ -1,0 +1,55 @@
+store,id,name,size,category,brand_type,current_price,observed_days,segments,n_sales,sale_day_share,sales_per_year,median_sale_days,median_depth_pct,n_intervals,n_predictions,p_sale_within_21d_if_not_on_sale,start_weekdays,last_sale_start,verdict,median_interval,iqr_interval,min_max_interval,cv_interval,pred_hit7_all,pred_hit_same_week,chance_same_week,pred_mae_days_all,last_errors_days,pred_hit7_last4
+coles,6875280,Bickford's Lemon Cordial,750ml,cordial,brand,5.5,954,2,0,0.0,0.0,,,0,0,0.0,,,rarely/never deep-discounted,,,,,,,,,,
+woolies,362446,Cottee's Raspberry Cordial Raspberry,1000ml,cordial,brand,2.95,1077,2,39,0.313,13.2,7,50.0,37,35,0.7,MRTUW,2026-12-02,loosely periodic,21,14-28,8-112,0.82,0.4,0.06,0.25,15.9,-11 -8 -7 -7,0.5
+coles,9693915,Moccona Classic Medium Roast Instant Coffee,400g,coffee,brand,26,603,2,26,0.43,15.7,7.0,31.0,24,22,0.86,FUW,2026-12-02,predictable (>=60% within 7d),21.0,14-21,14-80,0.66,0.82,0.36,0.3,9.9,+0 -7 -7 -7,1.0
+coles,2125460,Nescafe Blend 43 Smooth & Creamy Instant Coffee,140g,coffee,brand,14.5,500,2,19,0.346,13.9,7,45.0,17,15,0.84,W,2026-11-18,predictable (>=60% within 7d),21,21-28,14-49,0.41,0.73,0.33,0.27,7.9,+21 +7 +0 -7,0.75
+woolies,800325,Nescafe Blend 43 Smooth & Creamy Instant Coffee Jar,140g,coffee,brand,7.25,1165,1,49,0.289,15.4,7,31.0,48,46,0.78,FMRSW,2026-12-02,predictable (>=60% within 7d),21.0,14-28,11-98,0.63,0.65,0.3,0.3,7.8,-6 -8 +0 +0,0.75
+woolies,341166,Moccona Freeze Dried Instant Coffee Espresso Style Bold & Intense,200g,coffee,brand,14,1091,2,41,0.291,13.7,7,30.0,39,37,0.58,FRSTW,2026-12-02,predictable (>=60% within 7d),15,14-24,11-70,0.57,0.7,0.22,0.26,8.6,-6 -3 -2 -1,1.0
+woolies,94147,Lavazza Espresso Barista Gran Crema Coffee Beans,1000g,coffee,brand,30,1095,2,41,0.341,13.7,7,32.0,39,37,0.76,MRTW,2026-12-02,predictable (>=60% within 7d),21,14-28,14-121,0.76,0.76,0.19,0.26,13.2,-6 +6 -7 -7,1.0
+woolies,17950,Woolworths Essentials Instant Coffee Granulated,200g,coffee,home,6.4,1165,1,1,0.039,0.3,45,33.0,0,0,0.02,S,2024-09-21,rarely/never deep-discounted,,,,,,,,,,
+coles,304752,Twinings English Breakfast Tea Bags 100 Pack,200g,tea,brand,13.5,1165,1,70,0.431,21.9,7.0,50.0,69,67,0.9,FMRTW,2026-11-18,predictable (>=60% within 7d),14,14-15,8-70,0.5,0.91,0.81,0.42,3.1,+1 -1 +0 +0,1.0
+woolies,72618,Twinings English Breakfast Tea Bags Tea Bags,100ea,tea,brand,13.5,656,1,45,0.486,25.1,7,50.0,44,42,1.0,FRSUW,2026-11-25,predictable (>=60% within 7d),14.0,14-14,10-28,0.2,0.98,0.9,0.48,1.2,+0 +0 +0 +0,1.0
+woolies,587911,Lipton Quality Black Tea Bags,100ea,tea,brand,7,1165,1,17,0.103,5.3,7,50.0,16,14,0.3,W,2026-09-09,irregular,35.0,26-60,14-189,0.91,0.21,0.07,0.1,40.8,+49 -28 -28 -14,0.0
+woolies,617101,Woolworths Essentials Black Tea Bags,100ea,tea,home,1.75,1165,1,0,0.0,0.0,,,0,0,0.0,,,rarely/never deep-discounted,,,,,,,,,,
+woolies,237418,Cobram Estate Classic Extra Virgin Olive Oil,750ml,olive oil,brand,25,586,2,11,0.137,6.9,7,40.0,10,8,0.38,RTUW,2026-11-18,irregular,49.0,24-56,20-121,0.62,0.12,0.0,0.13,24.9,+7 +43 -36 -35,0.25
+coles,5607376,Coles Extra Virgin Olive Oil,1000ml,olive oil,home,14,1165,1,0,0.0,0.0,,,0,0,0.0,,,rarely/never deep-discounted,,,,,,,,,,
+woolies,903638,Woolworths Australian Extra Virgin Olive Oil,1000ml,olive oil,home,16.5,586,2,0,0.0,0.0,,,0,0,0.0,,,rarely/never deep-discounted,,,,,,,,,,
+coles,206196,San Remo Spaghetti No 5,500g,pasta,brand,2.3,1165,1,1,0.006,0.3,7,32.0,0,0,0.02,W,2025-11-26,rarely/never deep-discounted,,,,,,,,,,
+woolies,43974,San Remo Spaghetti Pasta No 5,500g,pasta,brand,2.95,656,1,1,0.011,0.6,7,32.0,0,0,0.03,W,2025-08-20,rarely/never deep-discounted,,,,,,,,,,
+coles,3328972,Coles Durum Wheat Pasta Spaghetti,500g,pasta,home,1,1165,1,0,0.0,0.0,,,0,0,0.0,,,rarely/never deep-discounted,,,,,,,,,,
+woolies,44571,Woolworths Essentials Pasta Spaghetti,500g,pasta,home,0.9,656,1,0,0.0,0.0,,,0,0,0.0,,,rarely/never deep-discounted,,,,,,,,,,
+coles,3774606,Cold Power Laundry Liquid Sensitive,2000ml,laundry,brand,26,1165,1,65,0.472,20.4,7,50.0,64,62,1.0,FMRSTUW,2026-11-25,predictable (>=60% within 7d),14.0,14-21,10-78,0.49,0.89,0.55,0.39,4.4,+0 +0 +0 +0,1.0
+coles,7035604,Dynamo Professional Laundry 7 In 1 Liquid,2000ml,laundry,brand,29,1071,2,63,0.424,21.5,7,50.0,61,59,0.98,FRTW,2026-11-18,predictable (>=60% within 7d),14,14-21,12-37,0.29,0.9,0.66,0.41,3.2,+1 -1 +0 +0,1.0
+coles,5004891,OMO Ultimate Laundry Liquid Detergent 40 Washes,2000ml,laundry,brand,36,600,2,26,0.308,15.8,7.0,50.0,24,22,0.77,TW,2026-11-25,predictable (>=60% within 7d),21.0,14-28,8-77,0.63,0.68,0.14,0.3,11.8,+60 +7 -7 +7,0.75
+woolies,682037,Biozet Attack Attack Liquid With Softener,2000ml,laundry,brand,14,425,2,24,0.459,20.6,7.0,50.0,22,20,1.0,RUW,2026-12-02,predictable (>=60% within 7d),14.0,14-21,10-56,0.51,0.85,0.5,0.39,5.7,-1 +0 +0 +0,1.0
+woolies,386082,Cold Power PLUS Odour Fighter Laundry Liquid,2000ml,laundry,brand,13,425,2,22,0.499,18.9,7.0,50.0,20,18,0.88,RW,2026-12-02,predictable (>=60% within 7d),14.0,14-21,13-71,0.68,0.83,0.72,0.36,6.5,+28 +0 +0 +0,0.75
+woolies,618643,Finish Ultimate Dishwashing Tablets Lemon,34ea,dishwasher,brand,40,425,2,11,0.751,9.5,20,50.0,9,7,0.9,RSW,2026-10-28,loosely periodic,27,14-56,14-102,0.82,0.43,0.29,0.18,33.6,+84 +21 +42 +82,0.0
+coles,3967188,Coles Ultra Dishwasher Tablets,40ea,dishwasher,home,5.5,1165,1,0,0.0,0.0,,,0,0,0.0,,,rarely/never deep-discounted,,,,,,,,,,
+coles,3055202,Quilton King Size Gold Toilet Tissue 4 Ply,20ea,toilet paper,brand,13.5,563,2,0,0.0,0.0,,,0,0,0.0,,,rarely/never deep-discounted,,,,,,,,,,
+woolies,851925,Quilton White 3 Ply Toilet Paper White 180 Sheets,24ea,toilet paper,brand,13.8,198,2,0,0.0,0.0,,,0,0,0.0,,,rarely/never deep-discounted,,,,,,,,,,
+coles,8494505,Kellogg's Corn Flakes Breakfast Cereal,380g,cereal,brand,5,952,2,9,0.068,3.5,7,50.0,7,5,0.22,W,2026-01-21,irregular,42,32-56,21-91,0.47,0.0,0.0,0.07,24.6,-14 +25 -21 +53,0.0
+coles,4951398,Sanitarium Weet-bix Bites Wild Berry Breakfast Cereal,500g,cereal,brand,6.5,1165,1,36,0.221,11.3,7.0,33.0,35,33,0.68,SW,2026-11-25,predictable (>=60% within 7d),28,21-35,11-91,0.53,0.7,0.18,0.22,12.5,+0 -7 -7 +7,1.0
+woolies,793114,Weet-Bix Breakfast Cereal,575g,cereal,brand,5,582,2,13,0.16,8.2,7,40.0,11,9,0.56,TW,2026-11-11,irregular,42,32-46,21-106,0.49,0.33,0.33,0.16,16,-14 +15 +0 -21,0.25
+woolies,224366,Freedom Classic Corn Flakes Cereal,270g,cereal,brand,3.6,1165,1,33,0.183,10.3,7,40.0,32,30,0.54,RSW,2026-12-02,irregular,28.0,14-49,14-126,0.73,0.33,0.23,0.2,19.5,+21 +1 -1 +0,0.75
+woolies,37562,Uncle Tobys Rolled Oats Quick Porridge Oats Porridge,1000g,cereal,brand,5,656,1,9,0.093,5.0,7,50.0,8,6,0.29,UW,2026-11-11,irregular,45.5,28-97,28-203,0.87,0.17,0.0,0.1,63.8,+172 +21 -17 +154,0.0
+coles,2351709,Cadbury Dairy Milk Chocolate Block,180g,chocolate,brand,8,563,2,29,0.409,18.8,7,36.0,28,26,0.83,FRW,2025-03-12,predictable (>=60% within 7d),14.0,14-14,12-77,0.71,0.85,0.77,0.36,5.6,+0 +35 +63 +0,0.5
+woolies,814479,Cadbury Dairy Milk Chocolate Block,180g,chocolate,brand,8,1160,2,52,0.337,16.4,7.0,50.0,50,48,0.67,FRTW,2026-11-25,predictable (>=60% within 7d),14.0,14-16,12-134,0.95,0.67,0.62,0.31,9.1,+0 +0 +0 +0,1.0
+coles,7152550,Lindt Excellence 70% Cocoa Dark Chocolate Block,100g,chocolate,brand,8.5,563,2,20,0.234,13.0,7.0,41.0,19,17,0.62,FUW,2025-03-26,loosely periodic,18,14-35,10-84,0.72,0.41,0.18,0.25,17.4,+68 +41 -6 +25,0.25
+coles,329607,Arnott's Tim Tam Original Chocolate Biscuits,200g,biscuits,brand,6,1165,1,38,0.221,11.9,7.0,50.0,37,35,0.65,FMRTUW,2026-10-08,predictable (>=60% within 7d),21,19-29,8-100,0.68,0.63,0.37,0.23,12.7,+7 +0 +8 +0,0.75
+coles,2349503,Mutti Passata Tomato Puree,400g,canned tomatoes,brand,3.7,589,2,6,0.073,3.7,7.0,33.0,5,3,0.21,TW,2025-02-26,irregular,77,43-168,35-196,0.64,0.0,0.0,0.07,99.7,+38 +153 +108,0.0
+woolies,795297,Mutti Passata Tomato Puree,700g,canned tomatoes,brand,4.8,586,2,5,0.058,3.1,7,30.0,3,1,0.21,W,2026-08-26,too little history,119,91-150,63-182,0.4,0.0,0.0,0.06,87,-87,0.0
+coles,4558967,Ardmona Diced Tomatoes,400g,canned tomatoes,brand,1.8,568,2,2,0.025,1.3,7.0,33.0,1,0,0.04,W,2025-03-26,too little history,14,14-14,14-14,,,,,,,
+woolies,517500,Annalisa Diced Tomatoes,800g,canned tomatoes,brand,2.7,1091,2,0,0.0,0.0,,,0,0,0.0,,,rarely/never deep-discounted,,,,,,,,,,
+coles,5548754,Coles Italian Diced Tomatoes,400g,canned tomatoes,home,1.1,1165,1,0,0.0,0.0,,,0,0,0.0,,,rarely/never deep-discounted,,,,,,,,,,
+coles,9636070,Huggies Ultra Dry Nappies Boys Size 6 (16kg+),30ea,nappies,brand,24,563,2,1,0.012,0.6,7,41.0,0,0,0.04,W,2024-09-04,rarely/never deep-discounted,,,,,,,,,,
+woolies,724633,Huggies Ultra Dry Nappies Boys Size 5 (13-18kg),64ea,nappies,brand,40,1165,1,4,0.03,1.3,7.0,32.0,3,1,0.08,W,2026-11-11,too little history,133,126-147,119-161,0.13,1.0,0.0,0.02,7,-7,1.0
+woolies,740039,BabyLove Nappy Pants Size 5 (12-17kg),25ea,nappies,brand,12,1165,1,33,0.183,10.3,7,40.0,32,30,0.58,FRTW,2026-12-02,irregular,31.5,21-44,13-84,0.52,0.2,0.03,0.2,18.1,+5 -22 -10 +14,0.25
+coles,6894579,Huggies Gentle Cleanse Baby Wipes Fragrance Free,80ea,wipes,brand,2.75,581,2,17,0.208,10.7,7,30.0,15,13,0.55,FW,2026-12-02,irregular,21,21-42,12-100,0.71,0.23,0.08,0.21,19.3,-16 -17 -7 -3,0.5
+woolies,640827,Huggies Gentle Cleanse Baby Wipes Fragrance Free,240ea,wipes,brand,14.5,1090,2,12,0.07,4.0,7.0,40.0,10,8,0.26,MRW,2026-10-21,irregular,41.5,35-82,28-217,0.83,0.0,0.0,0.08,34.2,-25 -19 -16 -20,0.0
+coles,5558736,John West Tuna Olive Oil Blend,95g,tuna,brand,2.9,590,2,26,0.308,16.1,7.0,50.0,24,22,0.76,W,2026-11-25,predictable (>=60% within 7d),14.0,14-28,14-70,0.6,0.64,0.5,0.31,10.2,+0 +7 +0 +7,1.0
+woolies,340411,John West Tuna Chunks In Springwater Tempter In Springwater,95g,tuna,brand,2.9,586,2,30,0.357,18.7,7.0,50.0,28,26,0.98,RTUW,2026-11-18,predictable (>=60% within 7d),14.5,14-28,10-35,0.36,0.65,0.46,0.36,6.6,+0 +0 +7 +21,0.75
+coles,5398753,Bega Peanut Butter Smooth,470g,spreads,brand,5.5,610,2,11,0.13,6.6,7,41.0,9,7,0.32,W,2026-10-14,irregular,77,14-77,14-98,0.56,0.14,0.14,0.13,34.4,-14 +0 -63 -63,0.25
+coles,3980175,Head & Shoulders Anti-dandruff Shampoo Clean & Balanced,660ml,toiletries,brand,11.5,574,2,32,0.458,20.4,7.0,50.0,30,28,1.0,FW,2026-12-02,predictable (>=60% within 7d),14.0,14-21,12-42,0.36,0.82,0.43,0.39,6.0,-1 +0 +7 +0,1.0
+coles,3401074,Colgate Total Active Prevention Original Toothpaste,200g,toiletries,brand,7.5,581,2,3,0.055,1.9,14,30.0,1,0,0.04,W,2026-11-11,too little history,28,28-28,28-28,,,,,,,
+coles,5048219,Viva Paper Towel White 180 Sheets,3ea,paper towel,brand,3.5,604,2,10,0.126,6.0,7.0,30.0,8,6,0.25,FW,2026-11-25,irregular,21.0,20-37,14-65,0.53,0.17,0.17,0.11,17.5,-12 +14 -14 +0,0.25
+woolies,30756,Glad Cling Wrap 60m,1ea,kitchen wrap,brand,4.6,1091,2,0,0.0,0.0,,,0,0,0.0,,,rarely/never deep-discounted,,,,,,,,,,
