@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Shopping{% endblock %}</title>
 <style>
-  :root { --fg:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --accent:#0a7d32; --sale:#c2410c; --bg:#fafafa; }
+  :root { color-scheme: light dark;
+          --fg:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --accent:#0a7d32; --sale:#c2410c; --bg:#fafafa;
+          --card:#fff; --tag-bg:#fff1e6; --unm-bg:#eef; --unm-fg:#334; --warn-bg:#fff4d6; --on-accent:#fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e8e8ed; --muted:#9a9aa1; --line:#2e2e33; --accent:#34c759; --sale:#ff9f5a; --bg:#000;
+            --card:#1c1c1e; --tag-bg:#3a2414; --unm-bg:#23263a; --unm-fg:#c3c8ee; --warn-bg:#3a3014; --on-accent:#04210d; }
+  }
   * { box-sizing: border-box; }
   body { margin:0; font:16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--fg); background:var(--bg); }
   main { max-width: 640px; margin: 0 auto; padding: 12px 14px 60px; }
@@ -15,9 +21,9 @@
   a { color: inherit; }
   nav { display:flex; gap:8px; margin-bottom: 6px; font-size: .95rem; }
   nav a { color: var(--muted); }
-  .big { display:block; padding: 18px; margin: 10px 0; background:#fff; border:1px solid var(--line); border-radius: 14px;
+  .big { display:block; padding: 18px; margin: 10px 0; background:var(--card); border:1px solid var(--line); border-radius: 14px;
          font-size: 1.15rem; font-weight: 600; text-decoration: none; }
-  ul.items { list-style: none; padding: 0; margin: 0; background:#fff; border:1px solid var(--line); border-radius: 12px; }
+  ul.items { list-style: none; padding: 0; margin: 0; background:var(--card); border:1px solid var(--line); border-radius: 12px; }
   ul.items li { display:flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border-top: 1px solid var(--line); }
   ul.items li:first-child { border-top: 0; }
   ul.items li.gone { opacity: .35; text-decoration: line-through; }
@@ -27,18 +33,18 @@
   .prod, .why { font-size: .88rem; color: var(--muted); }
   .price { font-weight: 600; white-space: nowrap; text-align: right; }
   .sale { color: var(--sale); }
-  .tag { display:inline-block; font-size:.75rem; padding: 1px 6px; border-radius: 6px; background:#fff1e6; color: var(--sale); }
-  .tag.unmatched { background:#eef; color:#334; }
-  button.tick { width: 34px; height: 34px; flex: none; border: 2px solid var(--accent); border-radius: 9px; background:#fff;
+  .tag { display:inline-block; font-size:.75rem; padding: 1px 6px; border-radius: 6px; background:var(--tag-bg); color: var(--sale); }
+  .tag.unmatched { background:var(--unm-bg); color:var(--unm-fg); }
+  button.tick { width: 34px; height: 34px; flex: none; border: 2px solid var(--accent); border-radius: 9px; background:var(--card);
                 color: var(--accent); font-size: 1.1rem; line-height: 1; cursor: pointer; }
-  li.gone button.tick { background: var(--accent); color: #fff; }
-  input[type=text], input[type=date] { font-size: 1rem; padding: 10px; border:1px solid var(--line); border-radius: 10px; width: 100%; }
+  li.gone button.tick { background: var(--accent); color: var(--on-accent); }
+  input[type=text], input[type=date] { font-size: 1rem; padding: 10px; border:1px solid var(--line); border-radius: 10px; width: 100%; background: var(--card); color: var(--fg); }
   form.add { display:flex; gap: 8px; margin: 10px 0; }
-  .btn { font-size: 1rem; padding: 10px 16px; border: 0; border-radius: 10px; background: var(--accent); color:#fff; font-weight:600; }
+  .btn { font-size: 1rem; padding: 10px 16px; border: 0; border-radius: 10px; background: var(--accent); color:var(--on-accent); font-weight:600; }
   .btn.wide { width: 100%; padding: 14px; margin-top: 14px; }
   .empty { color: var(--muted); font-size: .9rem; padding: 4px 2px; }
   footer, .status { color: var(--muted); font-size: .82rem; margin-top: 24px; }
-  .warn { background:#fff4d6; border-radius: 10px; padding: 8px 10px; font-size: .9rem; margin: 8px 0; }
+  .warn { background:var(--warn-bg); border-radius: 10px; padding: 8px 10px; font-size: .9rem; margin: 8px 0; }
 </style>
 </head>
 <body>
