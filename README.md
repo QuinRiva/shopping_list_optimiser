@@ -83,8 +83,10 @@ If the file has a mistake, the page shows the error and keeps using the last goo
   otherwise the cheapest acceptable one.
 - An item said by voice that matches no name or alias still shows on the list, marked
   **not matched yet**. Add an alias, or a new item, to match it.
-- The current file is a starter set of 14 common items with guessed products. A full draft from the
-  Keep history comes later.
+- The file was drafted from the Keep history (330 ticked items): 206 items, 153 with products and 53
+  list-only (named on the list, no price). The judgement calls in it are in
+  `plans/shopping-optimiser-v1/setup-review.mdx`.
+- An item with `products: []` is list-only: it shows by name under Needed, with no price.
 
 To find product ids, draft entries from names and paste the output into `setup.yaml`, then check it:
 
