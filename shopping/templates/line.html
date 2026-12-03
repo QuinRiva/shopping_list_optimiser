@@ -1,4 +1,5 @@
 {# One list line: tick button, item, product and price. Expects `l` (a lists.Line) and `how`. #}
+{% set o = l.offer %}
 <li>
   <form class="tickform" method="post" action="/tick">
     <input type="hidden" name="id" value="{{ l.entry.id }}">
@@ -16,9 +17,15 @@
       {% if l.offer.day and st.asof[l.offer.store] and l.offer.day < st.asof[l.offer.store] %}· price from {{ l.offer.day|day }}{% endif %}
       {% if l.offer.price is none %}· no price yet{% endif %}</div>{% endif %}
     {% if l.why %}<div class="why">{{ l.why }}</div>{% endif %}
+    <form method="post" action="/other-shops" style="margin-top:4px">
+      <input type="hidden" name="id" value="{{ l.entry.id }}"><input type="hidden" name="other" value="1">
+      <input type="hidden" name="back" value="{{ request.full_path }}">
+      <button class="small">Not a supermarket thing</button>
+    </form>
   </div>
   <div class="price {{ 'sale' if l.offer and l.offer.on_sale }}">
     {% if l.offer and l.offer.price is not none %}{{ l.offer.price|money }}
-      {% if l.offer.on_sale %}<div class="why">was {{ l.offer.usual|money }}</div>{% endif %}{% endif %}
+      {% if l.offer.on_sale %}<div class="why">was {{ l.offer.usual|money }}</div>{% endif %}
+      {% include "unit_price.html" %}{% endif %}
   </div>
 </li>

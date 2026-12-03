@@ -153,9 +153,9 @@ def test_parse(raw, text, qty):
 
 SETUP = {
     "items": [
-        {"name": "Milk", "kind": "buy-now", "products": [{"store": "coles", "id": 1, "preferred": True}]},
+        {"name": "Milk", "kind": "buy-now", "products": [{"store": "coles", "id": 1}]},
         {"name": "Coffee", "aliases": ["moccona"], "kind": "can-wait",
-         "products": [{"store": "coles", "id": 2}, {"store": "woolies", "id": 3, "preferred": True}]},
+         "products": [{"store": "coles", "id": 2}, {"store": "woolies", "id": 3}]},
         {"name": "Tomato", "kind": "can-wait", "products": [{"store": "coles", "id": 4}]},
     ]
 }
@@ -171,11 +171,11 @@ def test_matching():
 
 # --- prices and the lists --------------------------------------------------------------------
 
-def put_history(conn, store, pid, series, end):
+def put_history(conn, store, pid, series, end, quantity=1, unit="ea"):
     """series: list of (days before end, price) change points."""
     with conn:
         conn.execute("INSERT INTO products(store, product_id, name, quantity, unit, last_seen, wayback_done) "
-                     "VALUES (?,?,?,?,?,?,1)", (store, str(pid), f"Product {pid}", 1, "ea", end.isoformat()))
+                     "VALUES (?,?,?,?,?,?,1)", (store, str(pid), f"Product {pid}", quantity, unit, end.isoformat()))
         hist = [{"date": (end - dt.timedelta(days=d)).isoformat(), "price": p} for d, p in series]
         conn.executemany("INSERT INTO prices VALUES (?,?,?,?)", prices._daily_rows(store, str(pid), hist, end))
     db.set_status(conn, f"prices_{store}", end.isoformat())
@@ -226,13 +226,13 @@ def test_shopping_groups_and_delivery(conn):
     assert "milk" not in left and "kale chips" not in left
 
 
-def test_list_only_item_says_where_to_buy(conn):
+def test_list_only_item_says_no_product(conn):
     s = setup_file.parse({"items": [{"name": "Polaramine", "where": "pharmacy", "products": []},
                                     {"name": "Wine", "products": []}]})
     entries.add(conn, "polaramine", "manual")
     entries.add(conn, "wine", "manual")
     why = {l.item.name: l.why for l in lists.shopping(conn, s, "coles")["needed"]}
-    assert why == {"Polaramine": "from the pharmacy", "Wine": "no Coles product set up"}
+    assert why == {"Wine": "no Coles product set up"}      # Polaramine is on the Other shops page
 
 
 def test_sale_chance_reflects_history(conn):
@@ -241,3 +241,92 @@ def test_sale_chance_reflects_history(conn):
     put_history(conn, "coles", 1, [(400, 3.0)], today)
     assert prices.history(conn, "coles", "2").sale_chance(14)[0] > 0.9
     assert prices.history(conn, "coles", "1").sale_chance(38)[0] == 0
+
+
+# --- which product to buy --------------------------------------------------------------------
+
+def o(pid, price, quantity, unit="g", upgrade=False, usual=None):
+    return lists.Offer("coles", str(pid), f"P{pid}", "", price, usual or price, None, False, upgrade, quantity, unit)
+
+
+def test_pick_is_the_lowest_unit_price():
+    small, big = o(1, 3.45, 180), o(2, 2.00, 90)          # $19.17/kg vs $22.22/kg
+    assert lists.best_offer([big, small]) is small
+    assert small.per == "kg" and round(small.unit_price, 2) == 19.17
+    assert lists.best_offer([o(1, 5.0, 1, "ea"), o(2, 4.0, 1000)]).product_id == "2"   # mixed units: pack price
+
+
+@pytest.mark.parametrize("upgrade_price,margin,wins", [
+    (6.30, 0.20, True),     # 5% dearer per gram: about the same price
+    (7.20, 0.20, True),     # exactly 20% dearer
+    (7.30, 0.20, False),    # just outside
+    (6.30, 0.0, False),     # an item with no margin
+])
+def test_upgrade_wins_only_within_the_margin(upgrade_price, margin, wins):
+    cheap, up = o(1, 6.00, 130), o(2, upgrade_price, 130, upgrade=True)
+    assert (lists.best_offer([cheap, up], margin) is up) == wins
+
+
+def test_upgrade_margin_from_setup():
+    s = setup_file.parse({"defaults": {"upgrade_margin": 0.2}, "items": [
+        {"name": "Toothpaste", "products": [{"store": "coles", "id": 1}, {"store": "coles", "id": 2, "upgrade": True}]},
+        {"name": "Butter", "upgrade_margin": 0.05, "products": []}]})
+    assert [p.upgrade for p in s.items[0].products] == [False, True]
+    assert [i.upgrade_margin for i in s.items] == [0.2, 0.05]
+    with pytest.raises(ValueError, match="upgrade"):
+        setup_file.parse({"items": [{"name": "Milk", "products": [{"store": "coles", "id": 1, "preferred": True}]}]})
+
+
+def test_pick_on_the_shop_page_and_no_holding_for_sales_that_cannot_win(conn):
+    today = db.now().date()
+    s = setup_file.parse({"items": [{"name": "Butter", "kind": "can-wait", "products": [
+        {"store": "coles", "id": 1}, {"store": "coles", "id": 2, "upgrade": True}]}]})
+    put_history(conn, "coles", 1, [(400, 7.00)], today, 500, "g")                       # $14/kg, never on sale
+    put_history(conn, "coles", 2, sale_every(14, 7, 400, full=7.25, sale=5.0), today, 250, "g")  # $29/kg, often 31% off
+    entries.add(conn, "butter", "manual")
+    g = lists.shopping(conn, s, "coles")
+    line = g["needed"][0]
+    assert line.offer.product_id == "1"                    # store brand: the upgrade is never within 20%
+    assert "rarely on sale" in line.why or "not enough" in line.why   # the upgrade's sales are not worth waiting for
+
+
+# --- other shops -----------------------------------------------------------------------------
+
+def test_other_shops_move_remember_and_undo(conn):
+    s = setup_file.parse({"items": [
+        {"name": "Polaramine", "where": "pharmacy", "products": []},
+        {"name": "Cat litter", "aliases": ["kitty litter"], "kind": "buy-now", "products": [{"store": "coles", "id": 1}]}]})
+    today = db.now().date()
+    put_history(conn, "coles", 1, [(400, 9.0)], today)
+    for t in ("polaramine", "kitty litter", "fish food"):
+        entries.add(conn, t, "manual")
+
+    def on_shop_page():
+        return sorted(l.item.name if l.item else l.entry["text"] for g in lists.shopping(conn, s, "coles").values() for l in g)
+
+    def other():
+        return {w: sorted(lists.item_name(s, e) for e in es) for w, es in lists.other_shops(conn, s).items()}
+
+    assert on_shop_page() == ["Cat litter", "fish food"]   # a `where:` item is not a supermarket thing
+    assert other() == {"pharmacy": ["Polaramine"]}
+
+    # "Not a supermarket thing" on a matched and an unmatched entry
+    ids = {e["text"]: e["id"] for e in entries.open_entries(conn)}
+    entries.set_other_shops(conn, lists.item_name(s, {"text": "kitty litter"}), True)
+    entries.set_other_shops(conn, "fish food", True)
+    assert on_shop_page() == []
+    assert other() == {"pharmacy": ["Polaramine"], "other shops": ["Cat litter", "fish food"]}
+    assert lists.delivery(conn, s, today + dt.timedelta(days=1))["lines"] == []
+
+    # remembered: the item comes back by another name (from Keep, say) and lands on Other shops again
+    entries.finish(conn, [ids["kitty litter"], ids["fish food"]], "ticked on Other shops")
+    entries.add(conn, "cat litter", "keep", keep_id="k1")
+    entries.add(conn, "Fish food", "keep", keep_id="k2")
+    assert on_shop_page() == []
+    assert other()["other shops"] == ["Cat litter", "Fish food"]
+
+    # "Back to supermarket", also for a `where:` item
+    entries.set_other_shops(conn, "Cat litter", False)
+    entries.set_other_shops(conn, "Polaramine", False)
+    assert on_shop_page() == ["Cat litter", "Polaramine"]
+    assert other() == {"other shops": ["Fish food"]}

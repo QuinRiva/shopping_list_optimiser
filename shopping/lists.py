@@ -1,9 +1,13 @@
 """What to buy: the Needed / Worth grabbing / Holding groups for a store, and the delivery basket."""
 import datetime as dt
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from . import config, prices
-from .entries import open_entries
+from .entries import normalise, open_entries, other_shops_names
+
+
+# hotprices unit -> (unit shown, how many of that unit's base it holds)
+UNITS = {"g": ("kg", 1000), "ml": ("L", 1000), "cm": ("m", 100), "ea": ("each", 1)}
 
 
 @dataclass
@@ -16,11 +20,24 @@ class Offer:
     usual: float | None
     day: dt.date | None       # the day the price is from
     on_sale: bool
-    preferred: bool
+    upgrade: bool
+    quantity: float | None = None   # pack size in `unit` (hotprices: g, ml, cm or ea)
+    unit: str | None = None
 
     @property
     def saving(self):
         return 1 - self.price / self.usual if self.on_sale and self.usual else 0
+
+    @property
+    def per(self):
+        """The unit the unit price is in ("kg", "L", "m", "each"), or None without a usable size."""
+        return UNITS[self.unit][0] if self.unit in UNITS and self.quantity else None
+
+    @property
+    def unit_price(self):
+        if self.per is None or self.price is None:
+            return None
+        return self.price / self.quantity * UNITS[self.unit][1]
 
 
 @dataclass
@@ -56,22 +73,35 @@ def offer(conn, product, asof):
     h = prices.history(conn, product.store, product.id)
     if not info or not h:
         return Offer(product.store, product.id, product.name or f"product {product.id}", "", None, None, None,
-                     False, product.preferred)
+                     False, product.upgrade)
     fresh = asof is None or h.last_day >= asof
     return Offer(product.store, product.id, info["name"], size_text(info["quantity"], info["unit"]),
-                 h.prices[-1], h.usual[-1], h.last_day, fresh and h.on[-1], product.preferred)
+                 h.prices[-1], h.usual[-1], h.last_day, fresh and h.on[-1], product.upgrade,
+                 info["quantity"], info["unit"])
 
 
-def best_offer(offers):
-    """On special beats everything (cheapest first); otherwise the preferred product, else the cheapest."""
+def best_offer(offers, margin=0.0):
+    """The product to buy at one store: the lowest unit price, unless an upgrade is within `margin` of it.
+
+    Unit prices are compared when every priced product has a size in the same unit; otherwise pack prices.
+    Ties go to the product listed first in the setup file.
+    """
     priced = [o for o in offers if o.price is not None]
-    on = [o for o in priced if o.on_sale]
-    if on:
-        return min(on, key=lambda o: o.price)
-    pref = [o for o in offers if o.preferred]
-    if pref:
-        return pref[0]
-    return min(priced, key=lambda o: o.price) if priced else (offers[0] if offers else None)
+    if not priced:
+        return offers[0] if offers else None
+    by_unit = len({o.per for o in priced}) == 1 and priced[0].per is not None
+    cost = (lambda o: o.unit_price) if by_unit else (lambda o: o.price)
+    cheapest = min(priced, key=cost)
+    upgrades = [o for o in priced if o.upgrade and cost(o) <= cost(cheapest) * (1 + margin) + 1e-9]
+    return min(upgrades, key=cost) if upgrades else cheapest
+
+
+def could_win_on_sale(o, offers, margin):
+    """Would a deep sale on `o` make it the product to buy? Only those sales are worth holding out for."""
+    if o.usual is None:
+        return False
+    sale = replace(o, price=o.usual * (1 - prices.DEPTH), on_sale=True)
+    return best_offer([sale if x is o else x for x in offers], margin) is sale
 
 
 def asof_dates(conn):
@@ -91,7 +121,7 @@ def classify(conn, setup, entry, store, day, asof):
     here = [offer(conn, p, asof.get(p.store)) for p in item.at(store)]
     other_store = next(s for s in config.STORES if s != store)
     there = [offer(conn, p, asof.get(p.store)) for p in item.at(other_store)]
-    best = best_offer(here)
+    best = best_offer(here, item.upgrade_margin)
     no_product = None if here else (f"from the {item.where}" if item.where
                                     else f"no {config.STORES[store]} product set up")
 
@@ -107,14 +137,13 @@ def classify(conn, setup, entry, store, day, asof):
     soon = setup.defaults["due_soon_days"]
     if days_left <= soon:
         return Line(entry, item, qty, "needed", no_product or due_in, best)
-    on_there = [o for o in there if o.on_sale]
-    if on_there:
-        o = min(on_there, key=lambda o: o.price)
+    o = best_offer(there, item.upgrade_margin)
+    if o and o.on_sale:
         return Line(entry, item, qty, "holding",
                     f"on special at {config.STORES[other_store]} now (${o.price:.2f}, usually ${o.usual:.2f}); {due_in}", best)
     window = days_left - soon
     chances = []
-    for o in here + there:
+    for o in [o for offers in (here, there) for o in offers if could_win_on_sale(o, offers, item.upgrade_margin)]:
         h = prices.history(conn, o.store, o.product_id)
         if h:
             p, _ = h.sale_chance(window)
@@ -132,6 +161,34 @@ def classify(conn, setup, entry, store, day, asof):
     return Line(entry, item, qty, "needed", no_product or why, best)
 
 
+def item_name(setup, entry):
+    """The name an entry is remembered by: its setup item's, or its own words when not matched."""
+    item = setup.match(entry["text"])
+    return item.name if item else entry["text"]
+
+
+def bought_where(setup, overrides, entry):
+    """Where an entry is bought when not at Coles or Woolworths ("pharmacy", "other shops"), else None."""
+    item = setup.match(entry["text"])
+    other = overrides.get(normalise(item_name(setup, entry)))
+    if other is False:
+        return None
+    if item and item.where:
+        return item.where
+    return "other shops" if other else None
+
+
+def other_shops(conn, setup):
+    """{where: [entry]} for open entries bought outside the supermarkets."""
+    overrides = other_shops_names(conn)
+    out = {}
+    for e in open_entries(conn):
+        where = bought_where(setup, overrides, e)
+        if where:
+            out.setdefault(where, []).append(e)
+    return out
+
+
 GROUPS = (("needed", "Needed"), ("grab", "Worth grabbing"), ("holding", "Holding"))
 
 
@@ -141,7 +198,10 @@ def shopping(conn, setup, store, day=None):
     day = day or now().date()
     asof = asof_dates(conn)
     out = {g: [] for g, _ in GROUPS}
+    overrides = other_shops_names(conn)
     for e in open_entries(conn):
+        if bought_where(setup, overrides, e):
+            continue                  # on the Other shops page instead
         line = classify(conn, setup, e, store, day, asof)
         out[line.group].append(line)
     return out

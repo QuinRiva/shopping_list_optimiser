@@ -39,6 +39,13 @@ CREATE TABLE IF NOT EXISTS products(
   wayback_done INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY(store, product_id)
 );
+-- "Not a supermarket thing": item names (normalised) moved to the Other shops page (other = 1), or moved
+-- back to the supermarket pages (other = 0, which also overrides a `where:` in setup.yaml).
+CREATE TABLE IF NOT EXISTS other_shops(
+  name TEXT PRIMARY KEY,
+  other INTEGER NOT NULL,
+  at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS status(key TEXT PRIMARY KEY, value TEXT, at TEXT);
 """
 

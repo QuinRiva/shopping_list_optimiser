@@ -74,3 +74,13 @@ def undo(conn, entry_id):
 def recently_done(conn, limit=8):
     return conn.execute("SELECT * FROM entries WHERE done_at IS NOT NULL ORDER BY done_at DESC, id DESC LIMIT ?",
                         (limit,)).fetchall()
+
+
+def set_other_shops(conn, name, other):
+    """Remember that an item name is (or is not) bought outside the supermarkets."""
+    with conn:
+        conn.execute("INSERT OR REPLACE INTO other_shops VALUES (?, ?, ?)", (normalise(name), int(other), now().isoformat()))
+
+
+def other_shops_names(conn):
+    return {r["name"]: bool(r["other"]) for r in conn.execute("SELECT name, other FROM other_shops")}

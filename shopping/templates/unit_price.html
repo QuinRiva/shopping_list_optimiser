@@ -1,0 +1,2 @@
+{# The unit price of offer `o`, when it says more than the pack price. #}
+{% if o.unit_price is not none and not (o.per == "each" and o.quantity == 1) %}<div class="why">{{ o.unit_price|money }}/{{ o.per }}</div>{% endif %}

@@ -14,12 +14,16 @@
 #   deadline_days   can-wait only: days from being added until it must be bought (default below)
 #   quantity   usual quantity; a number said by voice ("add 2 milk") overrides it
 #   products   acceptable products; store is coles or woolies; id is the hotprices.org product id
-#              (scripts/draft_setup.py finds them). preferred: true marks the one to buy at that
-#              store when nothing is on special (one per store).
-#              No preferred product at a store (soft drink, berries, crackers): whatever is on special
-#              there is shown, otherwise the cheapest; buy a variety from the list.
-#   where      optional, for list-only items bought elsewhere: pharmacy, vet, pet store. The page
-#              says "from the pharmacy" instead of "no Coles product set up".
+#              (scripts/draft_setup.py finds them). At each store the page shows the one with the
+#              lowest unit price today (per kg, litre or each; specials included), else the cheapest pack.
+#              upgrade: true marks a dearer product worth buying instead when its unit price is within
+#              upgrade_margin of the cheapest (the owner: "we'll pay a little more to get the more expensive
+#              one, if it's heavily discounted").
+#   upgrade_margin  optional, per item; the default is below
+#   where      optional, for list-only items bought elsewhere: pharmacy, vet, pet store. They leave
+#              the Coles, Woolworths and delivery lists and show on the Other shops page instead.
+#              ("Not a supermarket thing" on the shop page does the same for one name, remembered by
+#              the app, not written here.)
 #   An item with no products ("products: []") is list-only: it shows by name, with no price.
 #
 # Items said by voice that match no name or alias still appear on the list, as "not matched yet".
@@ -28,6 +32,7 @@ defaults:
   deadline_days: 45         # can-wait items must be bought within this many days of being added
   due_soon_days: 7          # within this many days of the deadline, a can-wait item is Needed
   hold_if_sale_chance: 0.5  # hold a can-wait item back if a sale before it's due is at least this likely
+  upgrade_margin: 0.20      # an upgrade is bought when its unit price is at most 20% above the cheapest (the owner: "Make it 20%")
 items:
   # --- Groceries, most often bought first. '× N' is how many times it was ticked off in Keep. ---
 
@@ -36,9 +41,9 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 8150288, name: Coles Full Cream Milk 3L, preferred: true}
+      - {store: coles, id: 8150288, name: Coles Full Cream Milk 3L}
       - {store: coles, id: 439693, name: Coles Full Cream Milk 2L}
-      - {store: woolies, id: 888140, name: Woolworths Full Cream Milk 3L, preferred: true}
+      - {store: woolies, id: 888140, name: Woolworths Full Cream Milk 3L}
       - {store: woolies, id: 888137, name: Woolworths Full Cream Milk 2L}
 
   - name: Cat meat   # × 8
@@ -46,10 +51,10 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 8012580, name: Fussy Cat Grain Free Adult Chilled Fresh Cat Food Prime Steak Mince 5 pack, preferred: true}
+      - {store: coles, id: 8012580, name: Fussy Cat Grain Free Adult Chilled Fresh Cat Food Prime Steak Mince 5 pack}
       - {store: coles, id: 8012150, name: Fussy Cat Grain Free Adult Chilled Fresh Cat Food Prime Steak Mince With Chicken 5 pack}
       - {store: coles, id: 8012590, name: Fussy Cat Grain Free Adult Chilled Fresh Cat Food Prime Steak Mince With Salmon 90g 5 pack}
-      - {store: woolies, id: 211232, name: Fussy Cat Grain Free Adult Chilled Fresh Cat Food Prime Steak Mince 450g, preferred: true}
+      - {store: woolies, id: 211232, name: Fussy Cat Grain Free Adult Chilled Fresh Cat Food Prime Steak Mince 450g}
       - {store: woolies, id: 211231, name: "Fussy Cat Grain Free Adult Chilled Fresh Cat Food Steak Mince & Chicken 450g"}
 
   - name: Yoghurt   # × 8
@@ -57,12 +62,12 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 5266865, name: Farmers Union Greek Style Natural Yoghurt 1kg, preferred: true}
+      - {store: coles, id: 5266865, name: Farmers Union Greek Style Natural Yoghurt 1kg, upgrade: true}
       - {store: coles, id: 1856561, name: Coles Greek Style Yoghurt 1kg}
       - {store: coles, id: 7250935, name: Jalna Greek Style Natural Yoghurt 1kg}
       - {store: coles, id: 2130299, name: Tamar Valley Greek Style Yoghurt 1kg}
       - {store: coles, id: 1935293, name: Chobani 20g Protein Greek Yogurt Plain 900g}
-      - {store: woolies, id: 31547, name: Farmers Union Greek Style Natural Yoghurt 1kg, preferred: true}
+      - {store: woolies, id: 31547, name: Farmers Union Greek Style Natural Yoghurt 1kg, upgrade: true}
       - {store: woolies, id: 571487, name: Woolworths Natural Greek Style Yoghurt 1kg}
       - {store: woolies, id: 331963, name: Jalna Pot Set Greek Style Natural Yoghurt 1kg}
       - {store: woolies, id: 622935, name: Tamar Valley Dairy Greek Style Yoghurt Natural 1kg}
@@ -73,9 +78,9 @@ items:
     kind: can-wait
     quantity: 4
     products:
-      - {store: coles, id: 5548754, name: Coles Italian Diced Tomatoes 400g, preferred: true}
+      - {store: coles, id: 5548754, name: Coles Italian Diced Tomatoes 400g}
       - {store: coles, id: 4457019, name: Coles Australian Diced Tomatoes 400g}
-      - {store: woolies, id: 770320, name: Woolworths Diced Italian Tomatoes 400g, preferred: true}
+      - {store: woolies, id: 770320, name: Woolworths Diced Italian Tomatoes 400g}
       - {store: woolies, id: 576220, name: Woolworths Diced Australian Tomatoes 400g}
 
   - name: Nappies   # × 7
@@ -83,46 +88,45 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 9224153, name: Huggies Ultra Dry Nappies Boys Size 5 (13-18kg) 64 pack, preferred: true}
+      - {store: coles, id: 9224153, name: Huggies Ultra Dry Nappies Boys Size 5 (13-18kg) 64 pack, upgrade: true}
       - {store: coles, id: 3597395, name: Rascals Premium Nappies Size 5 (13-18kg) 64 pack}
-      - {store: woolies, id: 724633, name: Huggies Ultra Dry Nappies Boys Size 5 (13-18kg) 64 pack, preferred: true}
+      - {store: woolies, id: 724633, name: Huggies Ultra Dry Nappies Boys Size 5 (13-18kg) 64 pack, upgrade: true}
       - {store: woolies, id: 6014531, name: Millie Moon Luxury Nappies Size 5 (13-18kg) 64 pack}
 
   - name: Bread   # × 6
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 1139480, name: Tip Top The One Wholemeal Sandwich Bread 700g, preferred: true}
-      - {store: woolies, id: 749588, name: Tip Top The One Wholemeal Bread Sandwich Slice Loaf Bakery 700g, preferred: true}
+      - {store: coles, id: 1139480, name: Tip Top The One Wholemeal Sandwich Bread 700g}
+      - {store: woolies, id: 749588, name: Tip Top The One Wholemeal Bread Sandwich Slice Loaf Bakery 700g}
 
   - name: Onions   # × 6
     aliases: [brown onions]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 4803991, name: Coles Brown Onions 1kg, preferred: true}
+      - {store: coles, id: 4803991, name: Coles Brown Onions 1kg}
       - {store: coles, id: 4239517, name: Coles Loose Brown Onions 200g}
-      - {store: woolies, id: 144336, name: Woolworths Onion Brown Bag 1kg, preferred: true}
-      - {store: woolies, id: 144329, name: Onion Brown}
+      - {store: woolies, id: 144336, name: Woolworths Onion Brown Bag 1kg}
 
   - name: Carrots   # × 5
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 9006560, name: Coles Carrots 1kg, preferred: true}
+      - {store: coles, id: 9006560, name: Coles Carrots 1kg}
       - {store: coles, id: 4223335, name: Coles Carrots Loose 170g}
-      - {store: woolies, id: 135369, name: Woolworths Australian Grown Carrots 1kg, preferred: true}
+      - {store: woolies, id: 135369, name: Woolworths Australian Grown Carrots 1kg}
 
   - name: Parmesan   # × 5
     aliases: [parmesan cheese, grated parmesan]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 3946950, name: Coles Parmesan Cheese 125g, preferred: true}
+      - {store: coles, id: 3946950, name: Coles Parmesan Cheese 125g}
       - {store: coles, id: 5235453, name: Coles Grated Parmesan Cheese 100g}
       - {store: coles, id: 5339878, name: Perfect Italiano Cheese Grated Parmesan 125g}
       - {store: coles, id: 5792085, name: Perfect Italiano Parmesan Cheese Grated 250g}
-      - {store: woolies, id: 42161, name: Perfect Italiano Parmesan Cheese Grated Parmesan 125g, preferred: true}
+      - {store: woolies, id: 42161, name: Perfect Italiano Parmesan Cheese Grated Parmesan 125g}
       - {store: woolies, id: 325134, name: Woolworths Essentials Parmesan Cheese 100g}
       - {store: woolies, id: 29197, name: Perfect Italiano Parmesan Cheese Grated 250g}
 
@@ -131,30 +135,30 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 7239433, name: Coles Australian Lite Long Life Milk 1L, preferred: true}
-      - {store: woolies, id: 748596, name: Woolworths Lite Long Life Milk UHT 1L, preferred: true}
+      - {store: coles, id: 7239433, name: Coles Australian Lite Long Life Milk 1L}
+      - {store: woolies, id: 748596, name: Woolworths Lite Long Life Milk UHT 1L}
 
   - name: Zucchini   # × 5
     kind: buy-now
     quantity: 2
     products:
-      - {store: coles, id: 4910506, name: Coles Green Zucchini 200g, preferred: true}
-      - {store: woolies, id: 170225, name: Fresh Zucchini Green, preferred: true}
+      - {store: coles, id: 4910506, name: Coles Green Zucchini 200g}
+      - {store: woolies, id: 170225, name: Fresh Zucchini Green}
 
   - name: Broccoli   # × 4
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 407755, name: Coles Broccoli Medium 340g, preferred: true}
-      - {store: woolies, id: 134681, name: Fresh Broccoli, preferred: true}
+      - {store: coles, id: 407755, name: Coles Broccoli Medium 340g}
+      - {store: woolies, id: 134681, name: Fresh Broccoli}
 
   - name: Mushrooms   # × 4
     aliases: [button mushrooms, 200g mushroom, 150g mushroom]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 4829420, name: Coles Button Mushrooms 200g, preferred: true}
-      - {store: woolies, id: 152608, name: Woolworths Mushrooms Button Punnet 200g, preferred: true}
+      - {store: coles, id: 4829420, name: Coles Button Mushrooms 200g}
+      - {store: woolies, id: 152608, name: Woolworths Mushrooms Button Punnet 200g}
 
   - name: Soft drink   # × 4
     aliases: [more soda cans, cans of soda, soda, cream soda, soda cans, creaming soda, lemon soda, passionfruit soda, soft drink cans]
@@ -176,25 +180,25 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 2263168, name: Coles RSPCA Approved Chicken Breast Fillets Small Pack 600g, preferred: true}
+      - {store: coles, id: 2263168, name: Coles RSPCA Approved Chicken Breast Fillets Small Pack 600g}
       - {store: coles, id: 2263179, name: Coles RSPCA Chicken Breast Fillets Large Pack 1.4kg}
-      - {store: woolies, id: 6078623, name: Woolworths RSPCA Approved Chicken Breast Fillets 650g, preferred: true}
+      - {store: woolies, id: 6078623, name: Woolworths RSPCA Approved Chicken Breast Fillets 650g}
 
   - name: Decaf tea   # × 3
     aliases: [decaf yorkshire tea]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 6312877, name: Twinings English Breakfast Decaf Tea Bags 80 pack, preferred: true}
+      - {store: coles, id: 6312877, name: Twinings English Breakfast Decaf Tea Bags 80 pack}
 
   - name: Grated cheese   # × 3
     aliases: [shredded cheese, cheddar cheese, grated cheese green, tasty cheese]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 8145335, name: Coles Cheese Shredded Tasty 700g, preferred: true}
+      - {store: coles, id: 8145335, name: Coles Cheese Shredded Tasty 700g}
       - {store: coles, id: 6576347, name: Bega Cheese Tasty Grated 500g}
-      - {store: woolies, id: 6044031, name: Woolworths Shredded Tasty Cheese 700g, preferred: true}
+      - {store: woolies, id: 6044031, name: Woolworths Shredded Tasty Cheese 700g}
       - {store: woolies, id: 17497, name: Dairyworks Tasty Cheese Grated 500g}
 
   - name: Mince   # × 3
@@ -202,9 +206,9 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 9012825, name: Coles No Added Hormones Beef Regular Mince 1kg, preferred: true}
+      - {store: coles, id: 9012825, name: Coles No Added Hormones Beef Regular Mince 1kg}
       - {store: coles, id: 9012814, name: Coles No Added Hormone Beef Regular Mince 500g}
-      - {store: woolies, id: 577864, name: Woolworths Beef Mince 1kg, preferred: true}
+      - {store: woolies, id: 577864, name: Woolworths Beef Mince 1kg}
       - {store: woolies, id: 577863, name: Woolworths Beef Mince 500g}
 
   - name: Passata   # × 3
@@ -212,16 +216,16 @@ items:
     kind: can-wait
     quantity: 2
     products:
-      - {store: coles, id: 1809266, name: Mutti Passata Tomato Puree 700g, preferred: true}
-      - {store: woolies, id: 795297, name: Mutti Passata Tomato Puree 700g, preferred: true}
+      - {store: coles, id: 1809266, name: Mutti Passata Tomato Puree 700g}
+      - {store: woolies, id: 795297, name: Mutti Passata Tomato Puree 700g}
 
   - name: Pasta   # × 3
     aliases: [wholemeal pasta, spirals, wholemeal spirals, spiral pasta]
     kind: can-wait
     quantity: 2
     products:
-      - {store: coles, id: 3380316, name: Coles Organic Wholemeal Spirals Pasta 500g, preferred: true}
-      - {store: woolies, id: 68346, name: Macro Organic Wholemeal Spirals 500g, preferred: true}
+      - {store: coles, id: 3380316, name: Coles Organic Wholemeal Spirals Pasta 500g}
+      - {store: woolies, id: 68346, name: Macro Organic Wholemeal Spirals 500g}
       - {store: woolies, id: 68343, name: Macro Organic Wholemeal Spaghetti 500g}
       - {store: woolies, id: 68345, name: Macro Organic Wholemeal Penne 500g}
 
@@ -230,10 +234,10 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 1334599, name: "Cottee's Cordial Apple Raspberry Zero Sugar 1L", preferred: true}
+      - {store: coles, id: 1334599, name: "Cottee's Cordial Apple Raspberry Zero Sugar 1L", upgrade: true}
       - {store: coles, id: 1075162, name: Golden Circle Cordial Zero Sugar Apple Raspberry 2L}
       - {store: coles, id: 3050071, name: Diet Rite Apple Raspberry Cordial 1L}
-      - {store: woolies, id: 190931, name: "Cottee's Zero Sugar Apple & Raspberry Cordial Sugar Free 1L", preferred: true}
+      - {store: woolies, id: 190931, name: "Cottee's Zero Sugar Apple & Raspberry Cordial Sugar Free 1L", upgrade: true}
       - {store: woolies, id: 574763, name: Diet Rite Cordial Apple Raspberry 1L}
 
   - name: SR flour   # × 3
@@ -241,8 +245,8 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5881141, name: Coles Simply Self Raising Flour 1kg, preferred: true}
-      - {store: woolies, id: 33296, name: Woolworths Essentials Self Raising Flour 1kg, preferred: true}
+      - {store: coles, id: 5881141, name: Coles Simply Self Raising Flour 1kg}
+      - {store: woolies, id: 33296, name: Woolworths Essentials Self Raising Flour 1kg}
       - {store: woolies, id: 535606, name: Woolworths Wholemeal Self Raising Flour 1kg}
 
   - name: Sliced cheese   # × 3
@@ -250,39 +254,39 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 1472231, name: Coles Australian Tasty Cheese Slices 250g, preferred: true}
-      - {store: woolies, id: 257685, name: Woolworths Tasty Cheese Slices 250g, preferred: true}
+      - {store: coles, id: 1472231, name: Coles Australian Tasty Cheese Slices 250g}
+      - {store: woolies, id: 257685, name: Woolworths Tasty Cheese Slices 250g}
 
   - name: Sour cream   # × 3
     aliases: [sou cream]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 3676946, name: Coles Sour Cream 300g, preferred: true}
-      - {store: woolies, id: 105609, name: Woolworths Sour Cream 300ml, preferred: true}
+      - {store: coles, id: 3676946, name: Coles Sour Cream 300g}
+      - {store: woolies, id: 105609, name: Woolworths Sour Cream 300ml}
 
   - name: Toilet paper   # × 3
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 3055202, name: Quilton King Size Gold Toilet Tissue 4 Ply 20 pack, preferred: true}
-      - {store: woolies, id: 851925, name: Quilton White 3 Ply Toilet Paper White 180 Sheets 24 pack, preferred: true}
+      - {store: coles, id: 3055202, name: Quilton King Size Gold Toilet Tissue 4 Ply 20 pack}
+      - {store: woolies, id: 851925, name: Quilton White 3 Ply Toilet Paper White 180 Sheets 24 pack}
 
   - name: Bananas   # × 2
     kind: buy-now
     quantity: 6
     products:
-      - {store: coles, id: 409499, name: Coles Bananas 170g, preferred: true}
-      - {store: woolies, id: 133211, name: Cavendish Bananas, preferred: true}
+      - {store: coles, id: 409499, name: Coles Bananas 170g}
+      - {store: woolies, id: 133211, name: Cavendish Bananas}
 
   - name: Bbq sauce   # × 2
     aliases: [good barbecue sauce, barbecue sauce]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 7716441, name: Masterfoods Squeezy Sauce Barbecue 500ml, preferred: true}
+      - {store: coles, id: 7716441, name: Masterfoods Squeezy Sauce Barbecue 500ml, upgrade: true}
       - {store: coles, id: 7413440, name: Coles Simply BBQ Sauce 500ml}
-      - {store: woolies, id: 99696, name: MasterFoods Barbecue Sauce 500ml, preferred: true}
+      - {store: woolies, id: 99696, name: MasterFoods Barbecue Sauce 500ml, upgrade: true}
       - {store: woolies, id: 230504, name: Woolworths Barbecue Sauce Squeeze 500ml}
 
   - name: Beetroot   # × 2
@@ -290,9 +294,9 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 1597805, name: Coles Diced Beetroot 425g, preferred: true}
+      - {store: coles, id: 1597805, name: Coles Diced Beetroot 425g}
       - {store: coles, id: 3185660, name: Edgell Australian Grown Diced Beetroot 425g}
-      - {store: woolies, id: 668757, name: Woolworths Canned Diced Beetroot 425g, preferred: true}
+      - {store: woolies, id: 668757, name: Woolworths Canned Diced Beetroot 425g}
       - {store: woolies, id: 658775, name: Edgell Australian Diced Beetroot 425g}
       - {store: woolies, id: 333358, name: Golden Circle Canned Vegetables Diced Beetroot Cans 450g}
 
@@ -320,17 +324,17 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 3812975, name: Coles Black Beans 420g, preferred: true}
-      - {store: woolies, id: 907377, name: Woolworths Black Beans 420g, preferred: true}
+      - {store: coles, id: 3812975, name: Coles Black Beans 420g}
+      - {store: woolies, id: 907377, name: Woolworths Black Beans 420g}
 
   - name: Burger buns   # × 2
     aliases: [buns]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 1875952, name: Tip Top Grill House Classic Burger Buns 400g, preferred: true}
+      - {store: coles, id: 1875952, name: Tip Top Grill House Classic Burger Buns 400g}
       - {store: coles, id: 3572292, name: Coles Brioche Burger Buns 4 Pack 200g}
-      - {store: woolies, id: 803943, name: Brioche Gourmet Burger Buns 4 pack, preferred: true}
+      - {store: woolies, id: 803943, name: Brioche Gourmet Burger Buns 4 pack}
       - {store: woolies, id: 726067, name: Toscano Brioche Burger Buns 4 pack}
 
   - name: Butter   # × 2
@@ -338,33 +342,33 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 5394129, name: Lurpak Butter Slightly Salted 250g, preferred: true}
+      - {store: coles, id: 5394129, name: Lurpak Butter Slightly Salted 250g, upgrade: true}
       - {store: coles, id: 210160, name: Coles Salted Butter 500g}
-      - {store: woolies, id: 223867, name: Lurpak Butter Slightly Salted Butter 250g, preferred: true}
+      - {store: woolies, id: 223867, name: Lurpak Butter Slightly Salted Butter 250g, upgrade: true}
       - {store: woolies, id: 48650, name: Woolworths Salted Butter 500g}
 
   - name: Celery   # × 2
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 4845732, name: Coles Celery Bunch, preferred: true}
-      - {store: woolies, id: 135918, name: Celery Fresh Whole, preferred: true}
+      - {store: coles, id: 4845732, name: Coles Celery Bunch}
+      - {store: woolies, id: 135918, name: Celery Fresh Whole}
 
   - name: Chicken thigh   # × 2
     aliases: [500g chicken thigh]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 2263317, name: Coles RSPCA Chicken Thigh Fillets Small Pack 700g, preferred: true}
-      - {store: woolies, id: 6078692, name: Woolworths RSPCA Approved Chicken Thigh Fillets 550g, preferred: true}
+      - {store: coles, id: 2263317, name: Coles RSPCA Chicken Thigh Fillets Small Pack 700g}
+      - {store: woolies, id: 6078692, name: Woolworths RSPCA Approved Chicken Thigh Fillets 550g}
 
   - name: Chocolate chips   # × 2
     aliases: [dark chocolate chips, choc chips, choc bits]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 264589, name: Coles Simply Dark Choc Chips 250g, preferred: true}
-      - {store: woolies, id: 6036943, name: Woolworths Dark Chocolate Chips 200g, preferred: true}
+      - {store: coles, id: 264589, name: Coles Simply Dark Choc Chips 250g}
+      - {store: woolies, id: 6036943, name: Woolworths Dark Chocolate Chips 200g}
       - {store: woolies, id: 490008, name: "Nestle Bakers' Choice Dark Choc Bits 200g"}
 
   - name: Chorizo   # × 2
@@ -372,9 +376,9 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 6998745, name: Primo Classic Chorizo 2 Pack 250g, preferred: true}
+      - {store: coles, id: 6998745, name: Primo Classic Chorizo 2 Pack 250g}
       - {store: coles, id: 3566020, name: The Deli Continental Chorizo 250g}
-      - {store: woolies, id: 328005, name: Primo Chorizo 2 Pack 2 pack, preferred: true}
+      - {store: woolies, id: 328005, name: Primo Chorizo 2 Pack 2 pack}
       - {store: woolies, id: 912636, name: "D'Orsogna Chorizo 250g"}
 
   - name: Crackers   # × 2
@@ -398,16 +402,16 @@ items:
     quantity: 1
     products:
       - {store: coles, id: 3967235, name: Finish Ultimate Dishwasher Tablets Lemon 46 pack}
-      - {store: woolies, id: 148368, name: Finish Ultimate Dishwashing Tablets Lemon 46 pack, preferred: true}
-      - {store: coles, id: 3967188, name: Coles Ultra Dishwasher Tablets 40 pack, preferred: true}
+      - {store: woolies, id: 148368, name: Finish Ultimate Dishwashing Tablets Lemon 46 pack}
+      - {store: coles, id: 3967188, name: Coles Ultra Dishwasher Tablets 40 pack}
 
   - name: Eggs   # × 2
     aliases: [free range eggs]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 9453478, name: Coles Free Range Eggs 12 Pack 700g, preferred: true}
-      - {store: woolies, id: 224763, name: Woolworths 12 Pack X Large Free Range Eggs 700g, preferred: true}
+      - {store: coles, id: 9453478, name: Coles Free Range Eggs 12 Pack 700g}
+      - {store: woolies, id: 224763, name: Woolworths 12 Pack X Large Free Range Eggs 700g}
 
   - name: Flavoured rice   # × 2
     aliases: [mexi rice, flavour rice packets, mexican rice]
@@ -429,40 +433,40 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 9054790, name: Coles Frozen Garden Peas 1kg, preferred: true}
+      - {store: coles, id: 9054790, name: Coles Frozen Garden Peas 1kg}
       - {store: coles, id: 399067, name: Coles Simply Peas Snap Frozen 1kg}
-      - {store: woolies, id: 754169, name: Woolworths Frozen Australian Peas 1kg, preferred: true}
+      - {store: woolies, id: 754169, name: Woolworths Frozen Australian Peas 1kg}
       - {store: woolies, id: 96845, name: Woolworths Essentials Frozen Peas 1kg}
 
   - name: Kidney beans   # × 2
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 8075874, name: Coles Simply Red Kidney Beans 420g, preferred: true}
-      - {store: woolies, id: 907049, name: Woolworths Red Kidney Beans 420g, preferred: true}
+      - {store: coles, id: 8075874, name: Coles Simply Red Kidney Beans 420g}
+      - {store: woolies, id: 907049, name: Woolworths Red Kidney Beans 420g}
 
   - name: Kids yoghurt   # × 2
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 7246869, name: Vaalia Kids Yoghurt Pouch Vanilla 140g, preferred: true}
-      - {store: woolies, id: 374976, name: Vaalia Kids Probiotic Yoghurt Pouch Banana 140g, preferred: true}
+      - {store: coles, id: 7246869, name: Vaalia Kids Yoghurt Pouch Vanilla 140g}
+      - {store: woolies, id: 374976, name: Vaalia Kids Probiotic Yoghurt Pouch Banana 140g}
 
   - name: Lettuce   # × 2
     aliases: [lettuice, iceberg lettuce]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 4584071, name: Coles Iceberg Lettuce, preferred: true}
-      - {store: woolies, id: 154340, name: Iceberg Lettuce, preferred: true}
+      - {store: coles, id: 4584071, name: Coles Iceberg Lettuce}
+      - {store: woolies, id: 154340, name: Iceberg Lettuce}
 
   - name: Meatballs   # × 2
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 1836520, name: Coles Simply Beef Meatballs 35 Pack 700g, preferred: true}
+      - {store: coles, id: 1836520, name: Coles Simply Beef Meatballs 35 Pack 700g}
       - {store: coles, id: 3569447, name: "Coles Beef & Pork Meatballs 560g"}
-      - {store: woolies, id: 764264, name: "Woolworths 20 Pack Beef & Lamb Meatballs 400g", preferred: true}
+      - {store: woolies, id: 764264, name: "Woolworths 20 Pack Beef & Lamb Meatballs 400g"}
       - {store: woolies, id: 84993, name: "Woolworths 20 Pack Beef & Vegetable Meatballs 400g"}
 
   - name: Microwave rice   # × 2
@@ -470,11 +474,11 @@ items:
     kind: can-wait
     quantity: 2
     products:
-      - {store: coles, id: 4854370, name: Sunrice Microwave Brown Rice Pouch 250g, preferred: true}
+      - {store: coles, id: 4854370, name: Sunrice Microwave Brown Rice Pouch 250g, upgrade: true}
       - {store: coles, id: 4854380, name: Sunrice Microwave Jasmine Rice Pouch 250g}
       - {store: coles, id: 8471408, name: Coles Microwave Rice Brown 250g}
       - {store: coles, id: 8471383, name: Coles Microwave Jasmine Rice 250g}
-      - {store: woolies, id: 244756, name: Sunrice Microwave Brown Rice Pouch Medium Grain Brown Rice In 90 250g, preferred: true}
+      - {store: woolies, id: 244756, name: Sunrice Microwave Brown Rice Pouch Medium Grain Brown Rice In 90 250g, upgrade: true}
       - {store: woolies, id: 244754, name: Sunrice Microwave Jasmine Rice Pouch Jasmine Rice In 90 Seconds 250g}
       - {store: woolies, id: 360351, name: Woolworths Microwave Brown Rice 250g}
       - {store: woolies, id: 360346, name: Woolworths Microwave Jasmine Rice 250g}
@@ -484,9 +488,9 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 7063745, name: Coles Paracetamol Caplets 16 pack, preferred: true}
+      - {store: coles, id: 7063745, name: Coles Paracetamol Caplets 16 pack}
       - {store: coles, id: 8799025, name: Panadol Paracetamol Pain Relief Tablets 16 pack}
-      - {store: woolies, id: 431970, name: Woolworths Essentials Paracetamol 500mg Tablets 16 pack, preferred: true}
+      - {store: woolies, id: 431970, name: Woolworths Essentials Paracetamol 500mg Tablets 16 pack}
       - {store: woolies, id: 916787, name: Panadol Tablet With Paracetamol For Fast Pain Relief 500mg 16 pack}
 
   - name: Patty pans   # × 2
@@ -494,7 +498,7 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 1871306, name: Dollar Sweets White Patty Pans 150 pack, preferred: true}
+      - {store: coles, id: 1871306, name: Dollar Sweets White Patty Pans 150 pack}
       - {store: coles, id: 1871292, name: Dollar Sweets Mini Polka Dot Patty Pans 100 pack}
 
   - name: Peanut butter   # × 2
@@ -502,9 +506,9 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 8100621, name: Coles Peanut Butter Smooth 500g, preferred: true}
+      - {store: coles, id: 8100621, name: Coles Peanut Butter Smooth 500g}
       - {store: coles, id: 5398753, name: Bega Peanut Butter Smooth 470g}
-      - {store: woolies, id: 233922, name: Woolworths Smooth Peanut Butter 500g, preferred: true}
+      - {store: woolies, id: 233922, name: Woolworths Smooth Peanut Butter 500g}
       - {store: woolies, id: 98046, name: Bega Peanut Butter Smooth 470g}
 
   - name: Plain flour   # × 2
@@ -512,40 +516,39 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5881232, name: Coles Simply Plain Flour 1kg, preferred: true}
-      - {store: woolies, id: 33282, name: Woolworths Essentials Plain Flour 1kg, preferred: true}
+      - {store: coles, id: 5881232, name: Coles Simply Plain Flour 1kg}
+      - {store: woolies, id: 33282, name: Woolworths Essentials Plain Flour 1kg}
 
   - name: Potatoes   # × 2
     aliases: [potato]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 3958573, name: Coles Brushed Potatoes 2kg, preferred: true}
-      - {store: woolies, id: 244637, name: Woolworths Brushed Potatoes Bag 2kg, preferred: true}
-      - {store: woolies, id: 246566, name: Potato Brushed}
+      - {store: coles, id: 3958573, name: Coles Brushed Potatoes 2kg}
+      - {store: woolies, id: 244637, name: Woolworths Brushed Potatoes Bag 2kg}
 
   - name: Sausages   # × 2
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 3923626, name: Coles The Original Beef Sausages 550g, preferred: true}
-      - {store: woolies, id: 901649, name: Woolworths 10 Pack Beef Sausages 550g, preferred: true}
+      - {store: coles, id: 3923626, name: Coles The Original Beef Sausages 550g}
+      - {store: woolies, id: 901649, name: Woolworths 10 Pack Beef Sausages 550g}
 
   - name: Tissues   # × 2
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 9161519, name: Coles Simply Facial Tissues 224 pack, preferred: true}
-      - {store: woolies, id: 63899, name: Kleenex Everyday 2 Ply Facial Tissues 200 pack, preferred: true}
+      - {store: coles, id: 9161519, name: Coles Simply Facial Tissues 224 pack}
+      - {store: woolies, id: 63899, name: Kleenex Everyday 2 Ply Facial Tissues 200 pack, upgrade: true}
       - {store: woolies, id: 759496, name: Vevelle Facial Tissues 2Ply 224 pack}
 
   - name: Tomato paste   # × 2
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 3946621, name: Coles Squeezy Tomato Paste 415g, preferred: true}
+      - {store: coles, id: 3946621, name: Coles Squeezy Tomato Paste 415g, upgrade: true}
       - {store: coles, id: 5375565, name: Coles Simply Tomato Paste 500g}
-      - {store: woolies, id: 258476, name: Woolworths Tomato Paste 415g, preferred: true}
+      - {store: woolies, id: 258476, name: Woolworths Tomato Paste 415g, upgrade: true}
       - {store: woolies, id: 34004, name: Woolworths Essentials Tomato Paste 500g}
 
   - name: Tomato sauce   # × 2
@@ -553,9 +556,9 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 7413417, name: Coles Simply Tomato Sauce 500ml, preferred: true}
+      - {store: coles, id: 7413417, name: Coles Simply Tomato Sauce 500ml}
       - {store: coles, id: 3574040, name: Rosella Tomato Sauce 580ml}
-      - {store: woolies, id: 230519, name: Woolworths Tomato Sauce Squeeze 500ml, preferred: true}
+      - {store: woolies, id: 230519, name: Woolworths Tomato Sauce Squeeze 500ml}
       - {store: woolies, id: 61679, name: Rosella Tomato Sauce Glass 580ml}
 
   - name: Tomatoes   # × 2
@@ -563,33 +566,33 @@ items:
     kind: buy-now
     quantity: 2
     products:
-      - {store: coles, id: 4628676, name: Coles Tomatoes Greenhouse Truss 130g, preferred: true}
-      - {store: woolies, id: 169438, name: Truss Tomatoes, preferred: true}
+      - {store: coles, id: 4628676, name: Coles Tomatoes Greenhouse Truss 130g}
+      - {store: woolies, id: 169438, name: Truss Tomatoes}
 
   - name: Unsalted butter   # × 2
     aliases: [butter unsalted]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 46883, name: Coles Dairy Unsalted Butter Pat 250g, preferred: true}
+      - {store: coles, id: 46883, name: Coles Dairy Unsalted Butter Pat 250g}
       - {store: coles, id: 7085056, name: Westgold Unsalted Butter 400g}
-      - {store: woolies, id: 68977, name: Woolworths Australian Butter Unsalted 250g, preferred: true}
+      - {store: woolies, id: 68977, name: Woolworths Australian Butter Unsalted 250g}
       - {store: woolies, id: 688962, name: Woolworths Essentials Unsalted Butter 500g}
 
   - name: Aspirin   # × 1
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 6181724, name: Coles Aspirin Tablets 300mg 24 pack, preferred: true}
-      - {store: woolies, id: 78972, name: Woolworths Essentials Aspirin 300Mg Tablets 24 pack, preferred: true}
+      - {store: coles, id: 6181724, name: Coles Aspirin Tablets 300mg 24 pack}
+      - {store: woolies, id: 78972, name: Woolworths Essentials Aspirin 300Mg Tablets 24 pack}
 
   - name: Avocado   # × 1
     kind: buy-now
     quantity: 2
     products:
-      - {store: coles, id: 5900530, name: Coles Hass Avocados, preferred: true}
+      - {store: coles, id: 5900530, name: Coles Hass Avocados}
       - {store: coles, id: 3479297, name: Coles Avocados Prepacked 5 pack}
-      - {store: woolies, id: 120080, name: Hass Avocado, preferred: true}
+      - {store: woolies, id: 120080, name: Hass Avocado}
       - {store: woolies, id: 594774, name: Avocado Fresh 5 pack}
 
   - name: Band-aids   # × 1
@@ -597,31 +600,31 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 3614927, name: Elastoplast Assorted Sensitive Strips 40 pack, preferred: true}
-      - {store: woolies, id: 841077, name: Elastoplast Sensitive Assorted White Plasters For Wound Protection 40 pack, preferred: true}
+      - {store: coles, id: 3614927, name: Elastoplast Assorted Sensitive Strips 40 pack}
+      - {store: woolies, id: 841077, name: Elastoplast Sensitive Assorted White Plasters For Wound Protection 40 pack}
 
   - name: Bathroom cleaner   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 1968419, name: "Coles Ultra Cleaner Bath & Shower Bathroom 750ml", preferred: true}
-      - {store: woolies, id: 339362, name: "Ajax Spray & Wipe Bathroom Cleaner Trigger 500ml", preferred: true}
+      - {store: coles, id: 1968419, name: "Coles Ultra Cleaner Bath & Shower Bathroom 750ml"}
+      - {store: woolies, id: 339362, name: "Ajax Spray & Wipe Bathroom Cleaner Trigger 500ml"}
 
   - name: Beef patties   # × 1
     aliases: [burger patties]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 3898948, name: Coles Classic Beef Burgers 500g, preferred: true}
-      - {store: woolies, id: 899857, name: Woolworths 4 Pack Classic Beef Burgers Patties 500g, preferred: true}
+      - {store: coles, id: 3898948, name: Coles Classic Beef Burgers 500g}
+      - {store: woolies, id: 899857, name: Woolworths 4 Pack Classic Beef Burgers Patties 500g}
 
   - name: Beef stock cubes   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 1601560, name: Coles Beef Flavoured Stock Cubes 105g, preferred: true}
-      - {store: coles, id: 157079, name: Oxo Beef Stock Cubes 71g}
-      - {store: woolies, id: 32465, name: OXO Beef Stock Cubes 71g, preferred: true}
+      - {store: coles, id: 1601560, name: Coles Beef Flavoured Stock Cubes 105g}
+      - {store: coles, id: 157079, name: Oxo Beef Stock Cubes 71g, upgrade: true}
+      - {store: woolies, id: 32465, name: OXO Beef Stock Cubes 71g, upgrade: true}
       - {store: woolies, id: 82540, name: Vegeta Beef Stock Cubes 60g}
 
   - name: Beetroot salad   # × 1
@@ -629,39 +632,39 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 5040192, name: "Coles Baby Leaf Salad & Beetroot 150g", preferred: true}
+      - {store: coles, id: 5040192, name: "Coles Baby Leaf Salad & Beetroot 150g"}
 
   - name: Bicarb soda   # × 1
     aliases: [bicarb, 1/2 tsp bicarb, bicarbonate of soda]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 473953, name: "McKenzie's Bicarbonate Soda 500g", preferred: true}
-      - {store: woolies, id: 251189, name: Woolworths Essentials Bicarbonate Soda 500g, preferred: true}
+      - {store: coles, id: 473953, name: "McKenzie's Bicarbonate Soda 500g"}
+      - {store: woolies, id: 251189, name: Woolworths Essentials Bicarbonate Soda 500g}
 
   - name: Broccolini   # × 1
     aliases: [baby broccoli]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 4841775, name: Coles Family Broccolini, preferred: true}
-      - {store: woolies, id: 187314, name: Woolworths Broccolini Bunch, preferred: true}
+      - {store: coles, id: 4841775, name: Coles Family Broccolini}
+      - {store: woolies, id: 187314, name: Woolworths Broccolini Bunch}
 
   - name: Brown rice   # × 1
     aliases: [dry brown rice]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 1075107, name: Coles Brown Rice 1kg, preferred: true}
-      - {store: woolies, id: 777630, name: Woolworths Brown Rice Grain 1kg, preferred: true}
+      - {store: coles, id: 1075107, name: Coles Brown Rice 1kg}
+      - {store: woolies, id: 777630, name: Woolworths Brown Rice Grain 1kg}
 
   - name: Burger pickles   # × 1
     aliases: [pickles, gherkins]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 259498, name: Coles Sweet Spiced Gherkins 540g, preferred: true}
-      - {store: woolies, id: 18046, name: Woolworths Gherkins Sweet Spiced 500g, preferred: true}
+      - {store: coles, id: 259498, name: Coles Sweet Spiced Gherkins 540g}
+      - {store: woolies, id: 18046, name: Woolworths Gherkins Sweet Spiced 500g}
       - {store: woolies, id: 172303, name: Three Threes Australian Gherkins Sweet Sliced 400g}
 
   - name: Canned corn   # × 1
@@ -669,98 +672,101 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 4774066, name: Coles Simply Corn Kernels 420g, preferred: true}
-      - {store: woolies, id: 218926, name: Woolworths Corn Sweet Kernels 420g, preferred: true}
+      - {store: coles, id: 4774066, name: Coles Simply Corn Kernels 420g}
+      - {store: woolies, id: 218926, name: Woolworths Corn Sweet Kernels 420g}
 
   - name: Canned pineapple   # × 1
     aliases: [pineapple]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 8646476, name: Coles Pineapple Pieces In Juice 425g, preferred: true}
-      - {store: woolies, id: 6056239, name: Woolworths Pineapple Pieces In Juice 425g, preferred: true}
+      - {store: coles, id: 8646476, name: Coles Pineapple Pieces In Juice 425g}
+      - {store: woolies, id: 6056239, name: Woolworths Pineapple Pieces In Juice 425g}
 
   - name: Canola spray   # × 1
     aliases: [canola oil spray]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 9418761, name: Coles Canola Oil Cooking Spray 400g, preferred: true}
-      - {store: woolies, id: 346864, name: Woolworths Canola Cooking Spray 400g, preferred: true}
+      - {store: coles, id: 9418761, name: Coles Canola Oil Cooking Spray 400g}
+      - {store: woolies, id: 346864, name: Woolworths Canola Cooking Spray 400g}
 
   - name: Capsicum   # × 1
     aliases: [red capsicum]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 4580208, name: Coles Red Capsicum Loose 220g, preferred: true}
-      - {store: woolies, id: 135306, name: Red Capsicum, preferred: true}
+      - {store: coles, id: 4580208, name: Coles Red Capsicum Loose 220g}
+      - {store: woolies, id: 135306, name: Red Capsicum}
 
   - name: Tar shampoo   # × 1
     aliases: [tar shampoo]
-    kind: can-wait
-    quantity: 1
-    products:
-      - {store: coles, id: 9152551, name: Neutrogena T-gel Shampoo 200ml, preferred: true}
+    kind: buy-now
+    where: pharmacy   # the owner: "Not a supermarket item"
+    products: []
 
-  - name: Anti-dandruff shampoo   # × 1
+  - name: Anti-dandruff shampoo   # × 1; any size, the best value per litre
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 3980197, name: "Head & Shoulders Anti-dandruff Shampoo Clean & Balanced 400ml", preferred: true}
-      - {store: woolies, id: 137971, name: "Head & Shoulders Clean & Balanced Anti Dandruff Shampoo 400ml", preferred: true}
+      - {store: coles, id: 3980197, name: "Head & Shoulders Anti-dandruff Shampoo Clean & Balanced 400ml"}
+      - {store: coles, id: 3980175, name: "Head & Shoulders Anti-dandruff Shampoo Clean & Balanced 660ml"}
+      - {store: coles, id: 7453524, name: "Head & Shoulders Anti-dandruff Shampoo Clean & Balanced 850ml"}
+      - {store: woolies, id: 137971, name: "Head & Shoulders Clean & Balanced Anti Dandruff Shampoo 400ml"}
+      - {store: woolies, id: 138419, name: "Head & Shoulders Clean & Balanced Anti Dandruff Shampoo 660ml"}
+      - {store: woolies, id: 265070, name: "Head & Shoulders Clean & Balanced Shampoo 850ml"}
 
   - name: Caster sugar   # × 1
     aliases: [480g caster sugar]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 2909357, name: Coles Caster Sugar 1kg, preferred: true}
-      - {store: woolies, id: 720343, name: Woolworths Essentials Caster Sugar 1kg, preferred: true}
+      - {store: coles, id: 2909357, name: Coles Caster Sugar 1kg}
+      - {store: woolies, id: 720343, name: Woolworths Essentials Caster Sugar 1kg}
 
   - name: Cherry tomatoes   # × 1
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 4834736, name: Coles Cherry Tomatoes 250g, preferred: true}
-      - {store: woolies, id: 149620, name: Woolworths Cherry Tomatoes Punnet 250g, preferred: true}
+      - {store: coles, id: 4834736, name: Coles Cherry Tomatoes 250g}
+      - {store: woolies, id: 149620, name: Woolworths Cherry Tomatoes Punnet 250g}
 
   - name: Chicken and corn soup   # × 1
     aliases: [chicken corn soup]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 9682373, name: "Heinz Classic Chicken & Sweet Corn Soup Can 535g", preferred: true}
+      - {store: coles, id: 9682373, name: "Heinz Classic Chicken & Sweet Corn Soup Can 535g"}
 
   - name: Chicken salt   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 9104865, name: Mitani Classic Chicken Salt 200g, preferred: true}
-      - {store: woolies, id: 58611, name: Mitani Chicken Salt 200g, preferred: true}
+      - {store: coles, id: 9104865, name: Mitani Classic Chicken Salt 200g}
+      - {store: woolies, id: 58611, name: Mitani Chicken Salt 200g}
 
   - name: Chicken stock   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 7152073, name: Coles Liquid Real Stock Chicken 1L, preferred: true}
-      - {store: woolies, id: 310251, name: Woolworths Chicken Liquid Stock 1L, preferred: true}
+      - {store: coles, id: 7152073, name: Coles Liquid Real Stock Chicken 1L}
+      - {store: woolies, id: 310251, name: Woolworths Chicken Liquid Stock 1L}
 
   - name: Chickpeas   # × 1
     aliases: [chick peas]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 8075852, name: Coles Simply Chick Peas 420g, preferred: true}
-      - {store: woolies, id: 907050, name: Woolworths Chickpeas 420g, preferred: true}
+      - {store: coles, id: 8075852, name: Coles Simply Chick Peas 420g}
+      - {store: woolies, id: 907050, name: Woolworths Chickpeas 420g}
 
   - name: Chocolate digestives   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5854739, name: Mcvities Digestives Biscuits Milk Chocolate 266g, preferred: true}
+      - {store: coles, id: 5854739, name: Mcvities Digestives Biscuits Milk Chocolate 266g}
       - {store: coles, id: 5854717, name: Mcvities Digestives Biscuits Dark Chocolate 266g}
-      - {store: woolies, id: 263373, name: "McVitie's Digestives Milk Chocolate 266g", preferred: true}
+      - {store: woolies, id: 263373, name: "McVitie's Digestives Milk Chocolate 266g"}
       - {store: woolies, id: 262845, name: "McVitie's Digestives Dark Chocolate 266g"}
 
   - name: Chorizo or ham   # × 1
@@ -782,102 +788,102 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 1773726, name: Coles Beef Chuck Casserole Steak 1kg, preferred: true}
-      - {store: woolies, id: 675632, name: Woolworths Beef Chuck Steak Medium, preferred: true}
+      - {store: coles, id: 1773726, name: Coles Beef Chuck Casserole Steak 1kg}
+      - {store: woolies, id: 675632, name: Woolworths Beef Chuck Steak Medium}
 
   - name: Cinzano Rosso   # × 1
     aliases: [cinzano]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 8329746, name: Cinzano Spr Rosso Sweet Vermouth 1000ml, preferred: true}
-      - {store: woolies, id: 13207, name: Cinzano Vermouth Rosso Sweet 1L, preferred: true}
+      - {store: coles, id: 8329746, name: Cinzano Spr Rosso Sweet Vermouth 1000ml}
+      - {store: woolies, id: 13207, name: Cinzano Vermouth Rosso Sweet 1L}
 
   - name: Cleaning vinegar   # × 1
     aliases: ["8% double strength vinegar", double strength vinegar]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 3497801, name: Coles Double Strength White Vinegar 2L, preferred: true}
-      - {store: woolies, id: 73716, name: Woolworths Double Strength White Vinegar 2L, preferred: true}
+      - {store: coles, id: 3497801, name: Coles Double Strength White Vinegar 2L}
+      - {store: woolies, id: 73716, name: Woolworths Double Strength White Vinegar 2L}
 
   - name: Coffee   # × 1
     aliases: [25g coffee, instant coffee, moccona]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 9693915, name: Moccona Classic Medium Roast Instant Coffee 400g, preferred: true}
-      - {store: woolies, id: 208575, name: Moccona Freeze Dried Instant Coffee Classic Medium Roast 400g, preferred: true}
+      - {store: coles, id: 9693915, name: Moccona Classic Medium Roast Instant Coffee 400g}
+      - {store: woolies, id: 208575, name: Moccona Freeze Dried Instant Coffee Classic Medium Roast 400g}
 
   - name: Coleslaw   # × 1
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 3615657, name: Coles Kitchen Family Coleslaw Kit 520g, preferred: true}
+      - {store: coles, id: 3615657, name: Coles Kitchen Family Coleslaw Kit 520g}
       - {store: coles, id: 2791406, name: Coles Kitchen Coleslaw 200g}
-      - {store: woolies, id: 54899, name: Woolworths Classic Coleslaw Kit 500g, preferred: true}
+      - {store: woolies, id: 54899, name: Woolworths Classic Coleslaw Kit 500g}
 
   - name: Coriander   # × 1
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 4575321, name: Coles Sleeved Herbs Coriander, preferred: true}
-      - {store: woolies, id: 137091, name: Woolworths Fresh Herb Coriander Bunch, preferred: true}
+      - {store: coles, id: 4575321, name: Coles Sleeved Herbs Coriander}
+      - {store: woolies, id: 137091, name: Woolworths Fresh Herb Coriander Bunch}
 
   - name: Corn   # × 1
     aliases: [corn cob, sweet corn]
     kind: buy-now
     quantity: 2
     products:
-      - {store: coles, id: 4562603, name: Coles Sweet Corn, preferred: true}
-      - {store: woolies, id: 149374, name: Corn Sweet, preferred: true}
+      - {store: coles, id: 4562603, name: Coles Sweet Corn}
+      - {store: woolies, id: 149374, name: Corn Sweet}
 
   - name: Corn thins   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 7112308, name: Real Foods Original Corn Thins 150g, preferred: true}
-      - {store: woolies, id: 71422, name: Real Foods Corn Thins Original 150g, preferred: true}
+      - {store: coles, id: 7112308, name: Real Foods Original Corn Thins 150g}
+      - {store: woolies, id: 71422, name: Real Foods Corn Thins Original 150g}
 
   - name: Custard powder   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5896229, name: Coles Custard Powder 350g, preferred: true}
-      - {store: woolies, id: 820977, name: Woolworths Vanilla Custard Powder 300g, preferred: true}
+      - {store: coles, id: 5896229, name: Coles Custard Powder 350g}
+      - {store: woolies, id: 820977, name: Woolworths Vanilla Custard Powder 300g}
 
   - name: Dark chocolate   # × 1
     aliases: [220g dark chocolate, cooking chocolate]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5365460, name: Whittakers Block Chocolate Dark 250g, preferred: true}
-      - {store: woolies, id: 246610, name: Woolworths Cooking Chocolate Dark 200g, preferred: true}
+      - {store: coles, id: 5365460, name: Whittakers Block Chocolate Dark 250g}
+      - {store: woolies, id: 246610, name: Woolworths Cooking Chocolate Dark 200g}
 
   - name: Delicates wash   # × 1
     aliases: [delicates washing liquid, woolite]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 255861, name: Softly Delicates Specialty Washing Liquid 1.25L, preferred: true}
-      - {store: woolies, id: 27941, name: Softly Delicates Fabric Solution 1.25L, preferred: true}
+      - {store: coles, id: 255861, name: Softly Delicates Specialty Washing Liquid 1.25L}
+      - {store: woolies, id: 27941, name: Softly Delicates Fabric Solution 1.25L}
 
   - name: Diced beef   # × 1
     aliases: [beef chunks 500g, beef chunks]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 9989977, name: Coles Australian No Added Hormones Diced Beef 500g, preferred: true}
-      - {store: woolies, id: 6044173, name: Woolworths Chunky Diced Lean Beef 500g, preferred: true}
+      - {store: coles, id: 9989977, name: Coles Australian No Added Hormones Diced Beef 500g}
+      - {store: woolies, id: 6044173, name: Woolworths Chunky Diced Lean Beef 500g}
 
   - name: Dishwashing liquid   # × 1
     aliases: [dish soap, washing up liquid]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 7983914, name: Coles Simply Dishwashing Liquid Lemon 1L, preferred: true}
+      - {store: coles, id: 7983914, name: Coles Simply Dishwashing Liquid Lemon 1L}
       - {store: coles, id: 9735935, name: Morning Fresh Lemon Dishwashing Liquid 900ml}
-      - {store: woolies, id: 183858, name: Shine Dishwashing Liquid Lemon 1L, preferred: true}
+      - {store: woolies, id: 183858, name: Shine Dishwashing Liquid Lemon 1L}
       - {store: woolies, id: 280546, name: Morning Fresh Dishwashing Liquid Lime Lime 900ml}
 
   - name: Dried apricots   # × 1
@@ -885,100 +891,100 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 2749400, name: Coles Turkish Dried Apricots 500g, preferred: true}
-      - {store: woolies, id: 18158, name: Woolworths Apricot Dried 500g, preferred: true}
+      - {store: coles, id: 2749400, name: Coles Turkish Dried Apricots 500g}
+      - {store: woolies, id: 18158, name: Woolworths Apricot Dried 500g}
 
   - name: Dried basil   # × 1
     aliases: [basil]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 8984253, name: Coles Basil Leaves 14g, preferred: true}
-      - {store: woolies, id: 250981, name: Woolworths Basil Leaves 10g, preferred: true}
+      - {store: coles, id: 8984253, name: Coles Basil Leaves 14g}
+      - {store: woolies, id: 250981, name: Woolworths Basil Leaves 10g}
 
   - name: Dried rosemary   # × 1
     aliases: [rosemary dried, rosemary]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 8984220, name: Coles Rosemary Leaves 28g, preferred: true}
-      - {store: woolies, id: 251141, name: Woolworths Rosemary Leaves 18g, preferred: true}
+      - {store: coles, id: 8984220, name: Coles Rosemary Leaves 28g}
+      - {store: woolies, id: 251141, name: Woolworths Rosemary Leaves 18g}
 
   - name: Eggplant   # × 1
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 4583206, name: Coles Purple Eggplant 500g, preferred: true}
-      - {store: woolies, id: 137546, name: Fresh Eggplant, preferred: true}
+      - {store: coles, id: 4583206, name: Coles Purple Eggplant 500g}
+      - {store: woolies, id: 137546, name: Fresh Eggplant}
 
   - name: Fish sauce   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5420998, name: Squid Fish Sauce 300ml, preferred: true}
-      - {store: woolies, id: 99484, name: Squid Brand Fish Sauce 300ml, preferred: true}
+      - {store: coles, id: 5420998, name: Squid Fish Sauce 300ml}
+      - {store: woolies, id: 99484, name: Squid Brand Fish Sauce 300ml}
 
   - name: Fly spray   # × 1
     aliases: [mortein]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5817142, name: "Mortein Fast Knockdown Fly & Mosquito Killer Odourless 350g", preferred: true}
-      - {store: woolies, id: 174425, name: "Mortein Naturgard Eucalyptus Fly & Mosquito Spray 320g", preferred: true}
+      - {store: coles, id: 5817142, name: "Mortein Fast Knockdown Fly & Mosquito Killer Odourless 350g"}
+      - {store: woolies, id: 174425, name: "Mortein Naturgard Eucalyptus Fly & Mosquito Spray 320g"}
 
   - name: Frozen vegetables   # × 1
     aliases: [frozen veggies, frozen veg]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 7489339, name: Coles Simply Mixed Vegetables Snap Frozen 1kg, preferred: true}
-      - {store: woolies, id: 93915, name: Woolworths Essentials Frozen Mixed Vegetables 1kg, preferred: true}
+      - {store: coles, id: 7489339, name: Coles Simply Mixed Vegetables Snap Frozen 1kg}
+      - {store: woolies, id: 93915, name: Woolworths Essentials Frozen Mixed Vegetables 1kg}
 
   - name: Garlic (jar)   # × 1
     aliases: [garlic, minced garlic]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5493277, name: Coles Minced Garlic 250g, preferred: true}
-      - {store: woolies, id: 77384, name: Woolworths Minced Garlic 250g, preferred: true}
+      - {store: coles, id: 5493277, name: Coles Minced Garlic 250g}
+      - {store: woolies, id: 77384, name: Woolworths Minced Garlic 250g}
 
   - name: Garlic bread   # × 1
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 2681882, name: La Famiglia Garlic Bread 170g, preferred: true}
-      - {store: woolies, id: 214863, name: La Famiglia Garlic Bread 250g, preferred: true}
+      - {store: coles, id: 2681882, name: La Famiglia Garlic Bread 170g}
+      - {store: woolies, id: 214863, name: La Famiglia Garlic Bread 250g}
 
   - name: Gluten-free pasta   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 2098571, name: Buontempo Gluten Free Penne Pasta 250g, preferred: true}
-      - {store: woolies, id: 904775, name: Free From Gluten Penne Pasta 500g, preferred: true}
+      - {store: coles, id: 2098571, name: Buontempo Gluten Free Penne Pasta 250g}
+      - {store: woolies, id: 904775, name: Free From Gluten Penne Pasta 500g}
 
   - name: Green beans   # × 1
     aliases: [100g green beans, beans green]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 4829204, name: Coles Green Beans Prepacked 375g, preferred: true}
-      - {store: woolies, id: 730118, name: "Mulgowie Green Beans Cleaned & Cut 340g", preferred: true}
+      - {store: coles, id: 4829204, name: Coles Green Beans Prepacked 375g}
+      - {store: woolies, id: 730118, name: "Mulgowie Green Beans Cleaned & Cut 340g"}
 
   - name: Gumption   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 159540, name: Gumption Paste All Purpose Cleaner 500g, preferred: true}
-      - {store: woolies, id: 31783, name: Gumption Paste Multi Purpose Cleanser 500g, preferred: true}
+      - {store: coles, id: 159540, name: Gumption Paste All Purpose Cleaner 500g}
+      - {store: woolies, id: 31783, name: Gumption Paste Multi Purpose Cleanser 500g}
 
   - name: Ibuprofen   # × 1
     aliases: [nurofen]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 2843260, name: Coles Ibuprofen Soft Gel Capsules 20 pack, preferred: true}
+      - {store: coles, id: 2843260, name: Coles Ibuprofen Soft Gel Capsules 20 pack}
       - {store: coles, id: 2843292, name: Coles Ibuprofen Rapid Tablets 24 pack}
-      - {store: woolies, id: 204919, name: Woolworths Essentials Ibuprofen 200Mg Tablets 24 pack, preferred: true}
+      - {store: woolies, id: 204919, name: Woolworths Essentials Ibuprofen 200Mg Tablets 24 pack}
       - {store: woolies, id: 622138, name: "Help@Hand Ibuprofen Soft Gel Capsules 200Mg 20 pack"}
 
   - name: Ice cream cones   # × 1
@@ -986,55 +992,55 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5847154, name: Coles Waffle Ice Cream Cones 12 pack, preferred: true}
-      - {store: woolies, id: 262823, name: Woolworths Waffle Cones Plain Cones, preferred: true}
+      - {store: coles, id: 5847154, name: Coles Waffle Ice Cream Cones 12 pack}
+      - {store: woolies, id: 262823, name: Woolworths Waffle Cones Plain Cones}
 
   - name: Icing sugar   # × 1
     aliases: [800g icing sugar]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5583074, name: CSR Pure Icing Sugar 500g, preferred: true}
-      - {store: woolies, id: 71487, name: CSR Icing Sugar Pure 500g, preferred: true}
+      - {store: coles, id: 5583074, name: CSR Pure Icing Sugar 500g}
+      - {store: woolies, id: 71487, name: CSR Icing Sugar Pure 500g}
 
   - name: Iodised salt   # × 1
     aliases: [salt]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5925123, name: Coles Simply Iodised Table Salt 500g, preferred: true}
-      - {store: woolies, id: 204373, name: Woolworths Essentials Iodised Table Salt Drum 500g, preferred: true}
+      - {store: coles, id: 5925123, name: Coles Simply Iodised Table Salt 500g}
+      - {store: woolies, id: 204373, name: Woolworths Essentials Iodised Table Salt Drum 500g}
 
   - name: Italian sausage   # × 1
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 1502219, name: Coles Finest Italian Style Pork Sausages 500g, preferred: true}
-      - {store: woolies, id: 898511, name: Woolworths 8 Pack Italian Style Fennel Pork Sausages 450g, preferred: true}
+      - {store: coles, id: 1502219, name: Coles Finest Italian Style Pork Sausages 500g}
+      - {store: woolies, id: 898511, name: Woolworths 8 Pack Italian Style Fennel Pork Sausages 450g}
 
   - name: Just Right   # × 1
     aliases: [just right cereal]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 8492678, name: "Kellogg's Just Right Breakfast Cereal With Whole Grains Apricot Pieces And Sultanas 460g", preferred: true}
-      - {store: woolies, id: 701638, name: "Kellogg's Just Right Apricot & Sultana Breakfast Cereal 460g", preferred: true}
+      - {store: coles, id: 8492678, name: "Kellogg's Just Right Breakfast Cereal With Whole Grains Apricot Pieces And Sultanas 460g"}
+      - {store: woolies, id: 701638, name: "Kellogg's Just Right Apricot & Sultana Breakfast Cereal 460g"}
 
   - name: Kids muesli bars   # × 1
     aliases: [muesli bars]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 4974983, name: Uncle Tobys Muesli Bars Yoghurt Strawberry Lunchbox Snacks 185g, preferred: true}
-      - {store: woolies, id: 248257, name: "Uncle Tobys Muesli Bars Yoghurt & Honeycomb 185g", preferred: true}
+      - {store: coles, id: 4974983, name: Uncle Tobys Muesli Bars Yoghurt Strawberry Lunchbox Snacks 185g}
+      - {store: woolies, id: 248257, name: "Uncle Tobys Muesli Bars Yoghurt & Honeycomb 185g"}
 
   - name: Kids toothpaste   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 3712573, name: Coles Kids Toothpaste Strawberry 98g, preferred: true}
+      - {store: coles, id: 3712573, name: Coles Kids Toothpaste Strawberry 98g}
       - {store: coles, id: 3991681, name: Colgate Kids Toothpaste Bluey Mild Mint Gel 90g}
-      - {store: woolies, id: 80820, name: Colgate Kids Toothpaste My First Strawberry 0-3 Years 80g, preferred: true}
+      - {store: woolies, id: 80820, name: Colgate Kids Toothpaste My First Strawberry 0-3 Years 80g}
       - {store: woolies, id: 6005447, name: Colgate Kids Bluey Toothpaste Pump Strawberry Flavour 85g}
 
   - name: Kitchen scourers   # × 1
@@ -1042,17 +1048,17 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 6503831, name: Coles Simply Foam Sponge Scourers 6 pack, preferred: true}
-      - {store: woolies, id: 250145, name: Woolworths Essentials Sponge Scourer Sponge 6 pack, preferred: true}
+      - {store: coles, id: 6503831, name: Coles Simply Foam Sponge Scourers 6 pack}
+      - {store: woolies, id: 250145, name: Woolworths Essentials Sponge Scourer Sponge 6 pack}
 
   - name: Lasagne   # × 1
     aliases: [lasagna, beef lasagne]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 1000488, name: Coles Kitchen Beef Ragu Lasagne 1.2kg, preferred: true}
+      - {store: coles, id: 1000488, name: Coles Kitchen Beef Ragu Lasagne 1.2kg, upgrade: true}
       - {store: coles, id: 3165991, name: Coles Simply Beef Lasagne 1.8kg}
-      - {store: woolies, id: 6050494, name: Woolworths Beef Lasagne 1.5kg, preferred: true}
+      - {store: woolies, id: 6050494, name: Woolworths Beef Lasagne 1.5kg, upgrade: true}
       - {store: woolies, id: 706843, name: Pasta Master Beef Lasagne NULL 1.3kg}
 
   - name: Lemon   # × 1
@@ -1060,39 +1066,39 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 5318302, name: Coles Lemons, preferred: true}
+      - {store: coles, id: 5318302, name: Coles Lemons}
 
   - name: Lemon crush   # × 1
     aliases: [lemon cordial]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 1333789, name: "Cottee's Cordial Lemon Crush 1L", preferred: true}
+      - {store: coles, id: 1333789, name: "Cottee's Cordial Lemon Crush 1L"}
       - {store: coles, id: 6875280, name: "Bickford's Lemon Cordial 750ml"}
-      - {store: woolies, id: 362464, name: "Cottee's Lemon Cordial Lemon Crush With 40% Fruit Juice 1L", preferred: true}
+      - {store: woolies, id: 362464, name: "Cottee's Lemon Cordial Lemon Crush With 40% Fruit Juice 1L"}
       - {store: woolies, id: 193645, name: "Bickford's Lemon Cordial 750ml"}
 
   - name: Lime   # × 1
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 197594, name: Coles Limes Medium Loose, preferred: true}
-      - {store: woolies, id: 245902, name: Lime Fresh, preferred: true}
+      - {store: coles, id: 197594, name: Coles Limes Medium Loose}
+      - {store: woolies, id: 245902, name: Lime Fresh}
 
   - name: Micellar water   # × 1
     aliases: [mini micellar water]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 2710991, name: Garnier Micellar Cleansing Water 125ml, preferred: true}
+      - {store: coles, id: 2710991, name: Garnier Micellar Cleansing Water 125ml}
 
   - name: Milo   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 3516338, name: Milo Chocolate Malt Powder Hot Or Cold Drink 460g, preferred: true}
+      - {store: coles, id: 3516338, name: Milo Chocolate Malt Powder Hot Or Cold Drink 460g}
       - {store: coles, id: 3854396, name: Milo Chocolate Malt Powder Hot Or Cold Drink 1kg}
-      - {store: woolies, id: 875162, name: Milo Malt Drinking Chocolate Powder Hot Or Cold 460g, preferred: true}
+      - {store: woolies, id: 875162, name: Milo Malt Drinking Chocolate Powder Hot Or Cold 460g}
       - {store: woolies, id: 192985, name: Milo Malt Drinking Chocolate Powder Hot or Cold 1kg}
 
   - name: Mini cucumbers   # × 1
@@ -1100,87 +1106,87 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 4578148, name: Coles Baby Cucumbers 250g, preferred: true}
-      - {store: woolies, id: 169067, name: Woolworths Qukes Baby Cucumbers Punnet 250g, preferred: true}
+      - {store: coles, id: 4578148, name: Coles Baby Cucumbers 250g}
+      - {store: woolies, id: 169067, name: Woolworths Qukes Baby Cucumbers Punnet 250g}
 
   - name: Miso paste   # × 1
     aliases: [miso]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 6068980, name: Hikari White Miso Paste 400g, preferred: true}
-      - {store: woolies, id: 313546, name: Hikari Japanese Paste White Miso 400g, preferred: true}
+      - {store: coles, id: 6068980, name: Hikari White Miso Paste 400g}
+      - {store: woolies, id: 313546, name: Hikari Japanese Paste White Miso 400g}
 
   - name: Muesli   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 3214146, name: Coles Toasted Nutty Muesli 750g, preferred: true}
-      - {store: woolies, id: 743270, name: "Woolworths Apricot Almond & Date Muesli 750g", preferred: true}
+      - {store: coles, id: 3214146, name: Coles Toasted Nutty Muesli 750g}
+      - {store: woolies, id: 743270, name: "Woolworths Apricot Almond & Date Muesli 750g", upgrade: true}
       - {store: woolies, id: 343660, name: Woolworths Essentials Traditional Muesli 900g}
 
   - name: Nifti spray   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 221462, name: Nifti All Purpose Cleaner Trigger Spray 500ml, preferred: true}
-      - {store: woolies, id: 44374, name: Nifti All Purpose Cleaner Trigger Spray 500ml, preferred: true}
+      - {store: coles, id: 221462, name: Nifti All Purpose Cleaner Trigger Spray 500ml}
+      - {store: woolies, id: 44374, name: Nifti All Purpose Cleaner Trigger Spray 500ml}
 
   - name: Onion chutney   # × 1
     aliases: [caramelized onion chutney, caramelised onion chutney]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 3762855, name: "Coles Caramelised Onion & Balsamic Chutney 270g", preferred: true}
+      - {store: coles, id: 3762855, name: "Coles Caramelised Onion & Balsamic Chutney 270g"}
       - {store: coles, id: 6874957, name: Beerenberg Caramelised Onion Chutney 280g}
-      - {store: woolies, id: 663611, name: Woolworths Caramelised Onion Relish 260g, preferred: true}
+      - {store: woolies, id: 663611, name: Woolworths Caramelised Onion Relish 260g}
 
   - name: Paper towels   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 7316589, name: Handee Ultra Paper Towel 4 pack, preferred: true}
-      - {store: woolies, id: 873596, name: Handee Ultra Paper Towel 360 pack, preferred: true}
+      - {store: coles, id: 7316589, name: Handee Ultra Paper Towel 4 pack}
+      - {store: woolies, id: 873596, name: Handee Ultra Paper Towel 360 pack}
 
   - name: Pasta sauce   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 1851659, name: Leggos Ragu Pasta Sauce 550g, preferred: true}
-      - {store: woolies, id: 839703, name: Woolworths Essentials Traditional Pasta Sauce 700g, preferred: true}
+      - {store: coles, id: 1851659, name: Leggos Ragu Pasta Sauce 550g}
+      - {store: woolies, id: 839703, name: Woolworths Essentials Traditional Pasta Sauce 700g}
 
   - name: Porridge sachets   # × 1
     aliases: [porridge sachets on special, oat sachets, quick oats sachets]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 9720268, name: Uncle Tobys Sachets Oats Quick 10 Pack 340g, preferred: true}
-      - {store: woolies, id: 204987, name: Uncle Tobys Oats Quick Sachets Original Porridge 340g, preferred: true}
+      - {store: coles, id: 9720268, name: Uncle Tobys Sachets Oats Quick 10 Pack 340g}
+      - {store: woolies, id: 204987, name: Uncle Tobys Oats Quick Sachets Original Porridge 340g}
 
   - name: Quick oats   # × 1
     aliases: [porridge, quick porridge]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 1838887, name: Coles Simply Quick Oats 750g, preferred: true}
+      - {store: coles, id: 1838887, name: Coles Simply Quick Oats 750g}
       - {store: coles, id: 152020, name: Uncle Tobys Quick Oats Porridge 500g}
-      - {store: woolies, id: 321222, name: Woolworths Quick Oats 750g, preferred: true}
+      - {store: woolies, id: 321222, name: Woolworths Quick Oats 750g}
       - {store: woolies, id: 31129, name: Uncle Tobys Rolled Oats Quick Porridge Porridge 500g}
 
   - name: Rice cakes   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 6033363, name: Coles Natural Thin Rice Cakes 150g, preferred: true}
-      - {store: woolies, id: 758182, name: Woolworths Thin Brown Rice Cakes Original 150g, preferred: true}
+      - {store: coles, id: 6033363, name: Coles Natural Thin Rice Cakes 150g}
+      - {store: woolies, id: 758182, name: Woolworths Thin Brown Rice Cakes Original 150g}
 
   - name: Rinse aid   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 1034336, name: Coles Ultra Rinse Aid 500ml, preferred: true}
+      - {store: coles, id: 1034336, name: Coles Ultra Rinse Aid 500ml}
       - {store: coles, id: 7752387, name: "Finish Rinse & Shine Dishwasher Aid Regular 800ml"}
-      - {store: woolies, id: 183957, name: Shine Ultra Rinse Aid Lemon 500ml, preferred: true}
+      - {store: woolies, id: 183957, name: Shine Ultra Rinse Aid Lemon 500ml}
       - {store: woolies, id: 618647, name: "Finish Rinse & Shine Dishwashing Aid Wet Dishes 800ml"}
 
   - name: Rolled oats   # × 1
@@ -1188,24 +1194,24 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 1838876, name: Coles Simply Rolled Oats 750g, preferred: true}
-      - {store: woolies, id: 321220, name: Woolworths Rolled Traditional Oats 750g, preferred: true}
+      - {store: coles, id: 1838876, name: Coles Simply Rolled Oats 750g}
+      - {store: woolies, id: 321220, name: Woolworths Rolled Traditional Oats 750g}
 
   - name: Salad leaves   # × 1
     aliases: [salad, salad mix]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 6885716, name: Coles 4 Leaf Salad Mix 120g, preferred: true}
-      - {store: woolies, id: 6036211, name: Woolworths Mesclun Salad Mix 60g, preferred: true}
+      - {store: coles, id: 6885716, name: Coles 4 Leaf Salad Mix 120g}
+      - {store: woolies, id: 6036211, name: Woolworths Mesclun Salad Mix 60g}
 
   - name: Salsa   # × 1
     aliases: [salsa/taco sauce, taco sauce]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5859834, name: Coles Salsa Mild 300g, preferred: true}
-      - {store: woolies, id: 311121, name: Woolworths Mild Salsa 300g, preferred: true}
+      - {store: coles, id: 5859834, name: Coles Salsa Mild 300g}
+      - {store: woolies, id: 311121, name: Woolworths Mild Salsa 300g}
 
   - name: Sandwich pickles   # × 1
     aliases: [sandwich stackers]
@@ -1222,56 +1228,60 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: woolies, id: 29654, name: Edco Scourer Scrubber Pool Bath, preferred: true}
+      - {store: woolies, id: 29654, name: Edco Scourer Scrubber Pool Bath}
 
   - name: Smoothie pouches   # × 1
     aliases: [shelf stable smoothie pouch, smoothie pouch]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 6295687, name: "Rafferty's Garden Coconut Berry Little Smoothie Pouch 1-3 Years 120g", preferred: true}
-      - {store: woolies, id: 49779, name: Heinz Smoothie Banana Pear Oat Greek Yoghurt Pouch (8+ Months) 120g, preferred: true}
+      - {store: coles, id: 6295687, name: "Rafferty's Garden Coconut Berry Little Smoothie Pouch 1-3 Years 120g"}
+      - {store: woolies, id: 49779, name: Heinz Smoothie Banana Pear Oat Greek Yoghurt Pouch (8+ Months) 120g}
 
-  - name: Soap   # × 1
-    aliases: [soap bar]
+  - name: Soap   # × 1; Dove beauty bar, any pack size
+    aliases: [soap bar, dove soap, dove beauty bar]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5928766, name: Palmolive Naturals Soap Chamomile 4 pack, preferred: true}
-      - {store: woolies, id: 724274, name: Palmolive Bar Soap Naturals Chamomile Extracts 360g, preferred: true}
+      - {store: coles, id: 5259360, name: Dove Beauty Bar Original 2x90g}
+      - {store: coles, id: 5259393, name: Dove Beauty Bar Original 4x90g}
+      - {store: coles, id: 5259451, name: Dove Beauty Bar Original 6x90g}
+      - {store: woolies, id: 225912, name: Dove Beauty Bar Original 180g}
+      - {store: woolies, id: 224828, name: Dove Beauty Bar Original 360g}
+      - {store: woolies, id: 225923, name: Dove Beauty Bar Original 540g}
 
   - name: Soy sauce   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 8280895, name: Kikkoman Soy Sauce 600ml, preferred: true}
+      - {store: coles, id: 8280895, name: Kikkoman Soy Sauce 600ml, upgrade: true}
       - {store: coles, id: 2579434, name: Coles Soy Sauce 500ml}
-      - {store: woolies, id: 103725, name: Kikkoman Soy Sauce Soy 600ml, preferred: true}
+      - {store: woolies, id: 103725, name: Kikkoman Soy Sauce Soy 600ml}
 
   - name: Sprinkles   # × 1
     aliases: [coloured sprinkles, hundreds and thousands]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 1873753, name: Queen Rainbow Sprinkles 200g, preferred: true}
-      - {store: woolies, id: 803604, name: Dollar Sweets Rainbow Sprinkles 155g, preferred: true}
+      - {store: coles, id: 1873753, name: Queen Rainbow Sprinkles 200g}
+      - {store: woolies, id: 803604, name: Dollar Sweets Rainbow Sprinkles 155g}
 
   - name: Strawberry jam   # × 1
     aliases: [jam]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 6397596, name: Cottees Strawberry Jam 375g, preferred: true}
+      - {store: coles, id: 6397596, name: Cottees Strawberry Jam 375g, upgrade: true}
       - {store: coles, id: 6063900, name: Coles Simply Strawberry Jam 450g}
-      - {store: woolies, id: 292796, name: "Cottee's Strawberry Jam 375g", preferred: true}
+      - {store: woolies, id: 292796, name: "Cottee's Strawberry Jam 375g"}
 
   - name: String cheese   # × 1
     aliases: [cheese sticks]
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 1118141, name: La Casa Del Formaggio Mozzarella String Cheese Sticks 8 Pack 160g, preferred: true}
-      - {store: woolies, id: 6024923, name: La Casa Mozzarella String Cheese Sticks 160g, preferred: true}
+      - {store: coles, id: 1118141, name: La Casa Del Formaggio Mozzarella String Cheese Sticks 8 Pack 160g}
+      - {store: woolies, id: 6024923, name: La Casa Mozzarella String Cheese Sticks 160g, upgrade: true}
       - {store: woolies, id: 453303, name: Woolworths Natural Cheese Sticks 160g}
 
   - name: Swim nappies   # × 1
@@ -1279,30 +1289,30 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 8383413, name: Huggies Little Swimmers Swim Nappies Large (14+kg) 10 pack, preferred: true}
-      - {store: woolies, id: 106656, name: Huggies Little Swimmers Swim Nappies Large (15kg+) 10 pack, preferred: true}
+      - {store: coles, id: 8383413, name: Huggies Little Swimmers Swim Nappies Large (14+kg) 10 pack}
+      - {store: woolies, id: 106656, name: Huggies Little Swimmers Swim Nappies Large (15kg+) 10 pack}
 
   - name: Taco seasoning   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5322591, name: Old El Paso Reduced Salt Taco Spice Mix 30g, preferred: true}
-      - {store: woolies, id: 65083, name: Old El Paso Reduced Salt Taco Spice Mix Taco Spice Mix 30g, preferred: true}
+      - {store: coles, id: 5322591, name: Old El Paso Reduced Salt Taco Spice Mix 30g}
+      - {store: woolies, id: 65083, name: Old El Paso Reduced Salt Taco Spice Mix Taco Spice Mix 30g}
 
   - name: Tampons   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 459544, name: Libra Regular Tampons 32 pack, preferred: true}
-      - {store: woolies, id: 33186, name: Libra Tampons Regular 16 pack, preferred: true}
+      - {store: coles, id: 459544, name: Libra Regular Tampons 32 pack}
+      - {store: woolies, id: 33186, name: Libra Tampons Regular 16 pack}
 
   - name: Tea biscuits   # × 1
     aliases: [arrowroot biscuits, milk arrowroot]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 329028, name: "Arnott's Plain Biscuits Milk Arrowroot 250g", preferred: true}
-      - {store: woolies, id: 36009, name: "Arnott's Milk Arrowroot Biscuits 250g", preferred: true}
+      - {store: coles, id: 329028, name: "Arnott's Plain Biscuits Milk Arrowroot 250g"}
+      - {store: woolies, id: 36009, name: "Arnott's Milk Arrowroot Biscuits 250g", upgrade: true}
       - {store: woolies, id: 824442, name: Woolworths Arrowroot Milk Biscuits 250g}
 
   - name: Thickened cream   # × 1
@@ -1310,16 +1320,16 @@ items:
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 246973, name: Coles Thickened Cream 300ml, preferred: true}
-      - {store: woolies, id: 44317, name: Woolworths Thickened Cream 300ml, preferred: true}
+      - {store: coles, id: 246973, name: Coles Thickened Cream 300ml}
+      - {store: woolies, id: 44317, name: Woolworths Thickened Cream 300ml}
 
   - name: Three bean mix   # × 1
     aliases: [bean mix, 3 bean mix]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 8720171, name: Coles Simply Four Bean Mix 420g, preferred: true}
-      - {store: woolies, id: 907048, name: Woolworths Four Bean Mix 420g, preferred: true}
+      - {store: coles, id: 8720171, name: Coles Simply Four Bean Mix 420g}
+      - {store: woolies, id: 907048, name: Woolworths Four Bean Mix 420g}
       - {store: woolies, id: 663585, name: Macro Organic 3 Bean Mix 420g}
 
   - name: Toilet cleaner   # × 1
@@ -1327,47 +1337,50 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5179057, name: "Harpic White & Shine Fresh Toilet Cleaner 450ml", preferred: true}
-      - {store: woolies, id: 250481, name: "Harpic White & Shine Fresh Toilet Cleaner 450ml", preferred: true}
+      - {store: coles, id: 5179057, name: "Harpic White & Shine Fresh Toilet Cleaner 450ml"}
+      - {store: woolies, id: 250481, name: "Harpic White & Shine Fresh Toilet Cleaner 450ml"}
 
-  - name: Toothpaste   # × 1
+  - name: Toothpaste   # × 1; Colgate pump bottles: Maximum Cavity Protection, or Advanced Whitening when it's about the same price
+    aliases: [pump toothpaste]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 4504695, name: Colgate Triple Action Toothpaste 165g, preferred: true}
-      - {store: woolies, id: 179253, name: Colgate Toothpaste Triple Action Micro Cleaning 165g, preferred: true}
+      - {store: coles, id: 238749, name: Colgate Maximum Cavity Protection Toothpaste Great Regular Flavour Pump 130g}
+      - {store: coles, id: 8870141, name: Colgate Advanced Whitening Toothpaste And Tartar Control Pump 130g, upgrade: true}
+      - {store: woolies, id: 433997, name: Colgate Toothpaste Maximum Cavity Protection Great Regular Pump 130g}
+      - {store: woolies, id: 143154, name: Colgate Advanced Whitening Toothpaste Tartar Pump 130g, upgrade: true}
 
   - name: Tortellini   # × 1
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 1437376, name: "Rana Ricotta & Spinach Tortellini 600g", preferred: true}
-      - {store: woolies, id: 6050401, name: Rana Fresh Tortellini Ricotta Spinach 600g, preferred: true}
+      - {store: coles, id: 1437376, name: "Rana Ricotta & Spinach Tortellini 600g"}
+      - {store: woolies, id: 6050401, name: Rana Fresh Tortellini Ricotta Spinach 600g}
 
   - name: Tortilla chips   # × 1
     aliases: [corn chips]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 3812953, name: Coles Stone Ground Tortilla Chips 400g, preferred: true}
+      - {store: coles, id: 3812953, name: Coles Stone Ground Tortilla Chips 400g}
       - {store: coles, id: 2921830, name: Mission Deli Style White Corn Strips 500g}
-      - {store: woolies, id: 707192, name: Tostitos Corn Tortilla Chips Lightly Salted 175g, preferred: true}
+      - {store: woolies, id: 707192, name: Tostitos Corn Tortilla Chips Lightly Salted 175g}
 
   - name: Tuna bake sauce   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 2683833, name: Leggos Tuna Bake Pasta Sauce 500g, preferred: true}
-      - {store: woolies, id: 452031, name: "Leggo's Tuna Bake Pasta Sauce 500g", preferred: true}
+      - {store: coles, id: 2683833, name: Leggos Tuna Bake Pasta Sauce 500g}
+      - {store: woolies, id: 452031, name: "Leggo's Tuna Bake Pasta Sauce 500g", upgrade: true}
       - {store: woolies, id: 953154, name: "Woolworths Spinach & Garlic Tuna Bake Sauce 500g"}
 
   - name: Vanilla yoghurt   # × 1
     kind: buy-now
     quantity: 1
     products:
-      - {store: coles, id: 9554500, name: Coles Simply Vanilla Yoghurt 1kg, preferred: true}
+      - {store: coles, id: 9554500, name: Coles Simply Vanilla Yoghurt 1kg}
       - {store: coles, id: 8716913, name: Yoplait Vanilla Yoghurt 1kg}
-      - {store: woolies, id: 918070, name: Woolworths Vanilla Yoghurt 1kg, preferred: true}
+      - {store: woolies, id: 918070, name: Woolworths Vanilla Yoghurt 1kg}
       - {store: woolies, id: 253798, name: Yoplait Vanilla Yoghurt 1kg}
 
   - name: Vaseline   # × 1
@@ -1375,34 +1388,34 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 102190, name: Vaseline Petroleum Jelly Original 100ml, preferred: true}
+      - {store: coles, id: 102190, name: Vaseline Petroleum Jelly Original 100ml}
       - {store: coles, id: 102179, name: Vaseline Petroleum Jelly 50ml}
-      - {store: woolies, id: 6097276, name: Vaseline Original Protecting Jelly 100ml, preferred: true}
+      - {store: woolies, id: 6097276, name: Vaseline Original Protecting Jelly 100ml}
       - {store: woolies, id: 6097862, name: Vaseline Original Protecting Jelly 50ml}
 
   - name: Vegemite   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5998852, name: Vegemite Spread 380g, preferred: true}
-      - {store: woolies, id: 796439, name: Vegemite Spread 380g, preferred: true}
+      - {store: coles, id: 5998852, name: Vegemite Spread 380g}
+      - {store: woolies, id: 796439, name: Vegemite Spread 380g}
 
   - name: Water wipes   # × 1
     aliases: [waterwipes, baby wipes, wipes]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 1499307, name: "WaterWipes Baby & Newborn Sensitive Wipes 60 pack", preferred: true}
-      - {store: woolies, id: 159995, name: "WaterWipes Sensitive Toddler & Baby Wipes Textured Fragrance Free 60 pack", preferred: true}
+      - {store: coles, id: 1499307, name: "WaterWipes Baby & Newborn Sensitive Wipes 60 pack"}
+      - {store: woolies, id: 159995, name: "WaterWipes Sensitive Toddler & Baby Wipes Textured Fragrance Free 60 pack"}
 
   - name: Weet-Bix   # × 1
     aliases: [weetbix]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 2001784, name: Sanitarium Weet-bix Breakfast Cereal 575g, preferred: true}
+      - {store: coles, id: 2001784, name: Sanitarium Weet-bix Breakfast Cereal 575g}
       - {store: coles, id: 9393015, name: Sanitarium Weet-bix Cereal 1.2kg}
-      - {store: woolies, id: 793114, name: Weet-Bix Breakfast Cereal 575g, preferred: true}
+      - {store: woolies, id: 793114, name: Weet-Bix Breakfast Cereal 575g}
       - {store: woolies, id: 200695, name: Weet-Bix Breakfast Cereal 1.2kg}
 
   - name: Weet-Bix Kids   # × 1
@@ -1410,24 +1423,30 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 4233292, name: Sanitarium Weet-bix Little Kids Essentials Breakfast Cereal 400g, preferred: true}
-      - {store: woolies, id: 142976, name: Weet-Bix Little Kids Breakfast Cereal 400g, preferred: true}
+      - {store: coles, id: 4233292, name: Sanitarium Weet-bix Little Kids Essentials Breakfast Cereal 400g}
+      - {store: woolies, id: 142976, name: Weet-Bix Little Kids Breakfast Cereal 400g}
 
-  - name: "Women's deodorant"   # × 1
+  - name: "Women's deodorant"   # × 1; any Rexona Women 96hr Clinical cream
     aliases: [deodorant]
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5079187, name: Rexona Women Deodorant 48hr Aerosol Classic 250ml, preferred: true}
-      - {store: woolies, id: 25494, name: Rexona Women 48hr Deodorant Aerosol Classic 250ml, preferred: true}
+      - {store: coles, id: 2038365, name: Rexona Women Deodorant 96hr Clinical Cream Gentle Dry 45ml}
+      - {store: coles, id: 2038376, name: Rexona Women Deodorant 96hr Clinical Cream Shower Clean 45ml}
+      - {store: coles, id: 2038387, name: Rexona Women Deodorant 96hr Clinical Cream Summer Strength 45ml}
+      - {store: coles, id: 9297500, name: Rexona Women Clinical Protection Deodorant Cream 96hr Ultimate Sport 45ml}
+      - {store: woolies, id: 789425, name: Rexona Women Clinical 96hr Deodorant Stick Gentle Dry 45ml}
+      - {store: woolies, id: 789433, name: Rexona Women Clinical 96hr Deodorant Stick Shower Clean 45ml}
+      - {store: woolies, id: 789434, name: Rexona Women Clinical 96hr Deodorant Stick Summer Strength 45ml}
+      - {store: woolies, id: 6022849, name: Rexona Women Clinical 96hr Deodorant Stick Sport 45ml}
 
   - name: Worcestershire sauce   # × 1
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 5310752, name: "Lea & Perrins Worcestershire Sauce 290ml", preferred: true}
+      - {store: coles, id: 5310752, name: "Lea & Perrins Worcestershire Sauce 290ml", upgrade: true}
       - {store: coles, id: 5437083, name: Coles Worcestershire Sauce 250ml}
-      - {store: woolies, id: 252148, name: "Lea & Perrins Worcestershire Sauce 290ml", preferred: true}
+      - {store: woolies, id: 252148, name: "Lea & Perrins Worcestershire Sauce 290ml", upgrade: true}
       - {store: woolies, id: 230475, name: Woolworths Worcestershire Sauce 250ml}
 
   - name: Yoghurt buttons   # × 1
@@ -1435,9 +1454,9 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 9009810, name: "Rafferty's Garden Strawberry Yoghurt Buttons Baby Food Snacks 10+ Months 28g", preferred: true}
+      - {store: coles, id: 9009810, name: "Rafferty's Garden Strawberry Yoghurt Buttons Baby Food Snacks 10+ Months 28g"}
       - {store: coles, id: 9009795, name: "Rafferty's Garden Mixed Berry Yoghurt Buttons Baby Food Snack 10+ Months 28g"}
-      - {store: woolies, id: 720545, name: "Rafferty's Garden Yoghurt Buttons Strawberry (10+ Months) 28g", preferred: true}
+      - {store: woolies, id: 720545, name: "Rafferty's Garden Yoghurt Buttons Strawberry (10+ Months) 28g"}
       - {store: woolies, id: 363525, name: "Rafferty's Garden Yoghurt Buttons & Blueberry (9+ Months) 28g"}
 
   - name: Parmesan block   # × 0
@@ -1445,9 +1464,9 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 3274068, name: Perfect Italiano Parmesan Cheese Block 200g, preferred: true}
+      - {store: coles, id: 3274068, name: Perfect Italiano Parmesan Cheese Block 200g}
       - {store: coles, id: 3274603, name: Mil Lel Parmesan Cheese Block 250g}
-      - {store: woolies, id: 85589, name: Woolworths Parmesan Cheese Block 200g, preferred: true}
+      - {store: woolies, id: 85589, name: Woolworths Parmesan Cheese Block 200g}
       - {store: woolies, id: 807868, name: Perfect Italiano Parmesan Cheese Block 200g}
 
   - name: Pear cinnamon oat biscuits   # × 0
@@ -1455,8 +1474,8 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 8409131, name: "Only Organic Pear & Cinnamon Oat Biscuits 10 Months+ 100g", preferred: true}
-      - {store: woolies, id: 6041918, name: "Only Organic Pear Cinnamon & Oat Biscuits (10+ Months) 100g", preferred: true}
+      - {store: coles, id: 8409131, name: "Only Organic Pear & Cinnamon Oat Biscuits 10 Months+ 100g"}
+      - {store: woolies, id: 6041918, name: "Only Organic Pear Cinnamon & Oat Biscuits (10+ Months) 100g"}
 
   - name: Sodaly   # × 0
     aliases: [sodaly sodas]
@@ -1481,8 +1500,8 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 8409110, name: "Only Organic 10 Months+ Strawberry Vanilla & Spelt Biscuits 100g", preferred: true}
-      - {store: woolies, id: 498411, name: "Only Organic Strawberry Vanilla & Spelt Biscuits (10+ Months) 100g", preferred: true}
+      - {store: coles, id: 8409110, name: "Only Organic 10 Months+ Strawberry Vanilla & Spelt Biscuits 100g"}
+      - {store: woolies, id: 498411, name: "Only Organic Strawberry Vanilla & Spelt Biscuits (10+ Months) 100g"}
 
   # --- Kept from the starter file; not in the Keep history. ---
 
@@ -1491,7 +1510,7 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 304752, name: Twinings English Breakfast Tea Bags 100 Pack 200g, preferred: true}
+      - {store: coles, id: 304752, name: Twinings English Breakfast Tea Bags 100 Pack 200g}
       - {store: woolies, id: 72618, name: Twinings English Breakfast Tea Bags Tea Bags 100 pack}
 
   - name: Laundry liquid   # × 0
@@ -1499,7 +1518,7 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 3774606, name: Cold Power Laundry Liquid Sensitive 2L, preferred: true}
+      - {store: coles, id: 3774606, name: Cold Power Laundry Liquid Sensitive 2L}
       - {store: woolies, id: 88334, name: Cold Power Sensitive Clean Laundry Liquid 2L}
 
   - name: Olive oil   # × 0
@@ -1507,7 +1526,7 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: woolies, id: 237418, name: Cobram Estate Classic Extra Virgin Olive Oil 750ml, preferred: true}
+      - {store: woolies, id: 237418, name: Cobram Estate Classic Extra Virgin Olive Oil 750ml}
       - {store: coles, id: 4491469, name: Cobram Estate Extra Virgin Olive Oil 750ml}
       - {store: coles, id: 5607376, name: Coles Extra Virgin Olive Oil 1L}
 
@@ -1516,7 +1535,7 @@ items:
     kind: can-wait
     quantity: 1
     products:
-      - {store: coles, id: 329607, name: "Arnott's Tim Tam Original Chocolate Biscuits 200g", preferred: true}
+      - {store: coles, id: 329607, name: "Arnott's Tim Tam Original Chocolate Biscuits 200g"}
       - {store: woolies, id: 36066, name: "Arnott's Tim Tam Original Chocolate Biscuits 200g"}
 
   # --- List only: not groceries, or no product picked. They show by name under Needed, with no price. ---

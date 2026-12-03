@@ -23,6 +23,10 @@ rules is in `research/`.
   the trolley yourself, untick anything you couldn't get, then tap **Ordered** and the ticked
   items leave the list. You can switch to the other store with one tap. Nothing is ever ordered
   or paid for by the app.
+- **Other shops:** pharmacy, vet and pet-store items, grouped by where, with a tick like the other
+  pages. Items set up with `where:` land here, and so does anything moved with **Not a supermarket
+  thing** on the Coles or Woolworths page. The app remembers that name (in its database, never in
+  `setup.yaml`), so the same item lands here next time, from Keep too. **Back to supermarket** undoes it.
 - **Add an item** box, for typing instead of speaking. "2 milk" or "milk x2" sets the quantity.
 - **Items set up and their prices** (`/items`): every item in `setup.yaml` with today's price of each
   product, to check the setup.
@@ -40,6 +44,12 @@ rules is in `research/`.
   sale) after which a sale started within the time left before the item is due. Hold when that is
   50% or more. The research found this well calibrated; predicting the sale date is not attempted.
 - A can-wait item's deadline counts from the day it was added to the list.
+- **Which product:** at each store, the acceptable product with the lowest unit price today (per kg,
+  litre or each, specials included); the pack price when the products' sizes can't be compared.
+  A product marked `upgrade: true` is bought instead when its unit price is at most 20% above that
+  (`upgrade_margin`). the owner: "in general we buy the cheapest products, but we'll pay a little more to
+  get the more expensive one, if it's heavily discounted." Worth grabbing and Holding go by that pick,
+  and only sales that would make a product the pick count towards "likely on sale".
 
 ## Running it
 
@@ -68,28 +78,28 @@ and fetches prices for newly added products within five minutes.
 If the file has a mistake, the page shows the error and keeps using the last good version.
 
 ```yaml
-  - name: Dishwasher tablets          # what the page shows; also matched against what is said
-    aliases: [dishwasher tabs]        # other ways of saying it (plurals match automatically)
+  - name: Butter                      # what the page shows; also matched against what is said
+    aliases: [lurpak, salted butter]  # other ways of saying it (plurals match automatically)
     kind: can-wait                    # buy-now, or can-wait (held for a sale until the deadline)
     deadline_days: 45                 # optional; the default is in `defaults:` at the top
     quantity: 1                       # usual quantity; "add 2 ..." by voice overrides it
+    upgrade_margin: 0.20              # optional; the default is in `defaults:` at the top
     products:                         # acceptable products; store is coles or woolies
-      - {store: woolies, id: 148368, name: "Finish Ultimate Lemon 46 pack", preferred: true}
-      - {store: coles, id: 3967235, name: "Finish Ultimate Lemon 46 pack"}
+      - {store: coles, id: 5394129, name: Lurpak Butter Slightly Salted 250g, upgrade: true}
+      - {store: coles, id: 210160, name: Coles Salted Butter 500g}
 ```
 
 - The `id` is the hotprices.org product id; the `name` is only for reading the file.
-- At a store, the app shows the product on special if there is one, otherwise the preferred one,
-  otherwise the cheapest acceptable one.
+- At a store, the app shows the acceptable product with the lowest unit price, unless an `upgrade: true`
+  product is within the margin (`upgrade_margin: 0.20` in `defaults:`, or per item). The page shows
+  the unit price under the pack price; `/items` marks today's pick at each store with ✓.
 - An item said by voice that matches no name or alias still shows on the list, marked
   **not matched yet**. Add an alias, or a new item, to match it.
 - The file was drafted from the Keep history (330 ticked items) and corrected with the owner's answers to
-  `plans/shopping-optimiser-v1/setup-review.mdx`: 212 items, 172 with products and 40 list-only.
+  `plans/shopping-optimiser-v1/setup-review.mdx`: 212 items, 171 with products and 41 list-only.
 - An item with `products: []` is list-only: it shows by name under Needed, with no price. Add
-  `where: pharmacy` (or `vet`, `pet store`) and the page says "from the pharmacy" instead of
-  "no Coles product set up".
-- An item with no product marked preferred at a store (soft drink, berries, crackers) shows whatever
-  is on special there, otherwise the cheapest; the list of acceptable products is the variety.
+  `where: pharmacy` (or `vet`, `pet store`) and it goes to the Other shops page instead.
+- List several products for variety (soft drink, berries, crackers): the cheapest per unit is shown.
 
 To find product ids, draft entries from names and paste the output into `setup.yaml`, then check it:
 

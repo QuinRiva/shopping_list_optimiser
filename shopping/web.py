@@ -66,6 +66,26 @@ def shop(store):
                            names=lists.GROUPS, st=page_status(c))
 
 
+@app.get("/other")
+def other():
+    c = conn()
+    setup = setup_file.load()
+    groups = lists.other_shops(c, setup)
+    return render_template("other.html", groups=sorted(groups.items()), name=lambda e: lists.item_name(setup, e),
+                           st=page_status(c))
+
+
+@app.post("/other-shops")
+def move_other_shops():
+    """Move an entry's item to the Other shops page (other=1) or back to the supermarkets (other=0)."""
+    c = conn()
+    e = c.execute("SELECT * FROM entries WHERE id = ?", (int(request.form["id"]),)).fetchone()
+    if e is None:
+        abort(404)
+    entries.set_other_shops(c, lists.item_name(setup_file.load(), e), request.form.get("other") == "1")
+    return redirect(request.form.get("back") or "/", 303)
+
+
 @app.get("/items")
 def items():
     """Every item in setup.yaml with today's price of each acceptable product: a check on the setup."""
@@ -73,7 +93,11 @@ def items():
     setup = setup_file.load()
     asof = lists.asof_dates(c)
     rows = [(i, [lists.offer(c, p, asof.get(p.store)) for p in i.products]) for i in setup.items]
-    return render_template("items.html", rows=rows, st=page_status(c))
+    picks = {(i.name, s): lists.best_offer([o for o in offers if o.store == s], i.upgrade_margin)
+             for i, offers in rows for s in config.STORES}
+    m = setup.defaults["upgrade_margin"]
+    return render_template("items.html", rows=rows, picks=picks, default_margin=m, margin=f"{m:.0%}",
+                           st=page_status(c))
 
 
 @app.get("/delivery")

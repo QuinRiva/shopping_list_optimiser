@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Other shops{% endblock %}
+{% block body %}
+<nav><a href="/">← List</a></nav>
+<h1>Other shops</h1>
+{% set how = "ticked on Other shops" %}
+{% for where, es in groups %}
+  <h2>{{ where[:1]|upper ~ where[1:] }} <small>{{ es|length }}</small></h2>
+  <ul class="items">{% for e in es %}
+    <li>
+      <form class="tickform" method="post" action="/tick">
+        <input type="hidden" name="id" value="{{ e.id }}"><input type="hidden" name="how" value="{{ how }}">
+        <button class="tick" title="Tick">✓</button>
+      </form>
+      <div class="what">
+        <div class="name">{{ name(e) }}{% if e.quantity %} <span class="qty">× {{ e.quantity }}</span>{% endif %}</div>
+        {% if name(e)|lower != e.text|lower %}<div class="why">“{{ e.text }}”</div>{% endif %}
+      </div>
+      <form method="post" action="/other-shops">
+        <input type="hidden" name="id" value="{{ e.id }}"><input type="hidden" name="other" value="0">
+        <input type="hidden" name="back" value="/other">
+        <button class="small">Back to supermarket</button>
+      </form>
+    </li>
+  {% endfor %}</ul>
+{% else %}
+  <div class="empty">Nothing for the pharmacy, vet or other shops.</div>
+{% endfor %}
+<p class="status">Items set up with <code>where:</code> in setup.yaml come here, and so does anything moved with
+“Not a supermarket thing”; the app remembers that name for next time.</p>
+{% endblock %}

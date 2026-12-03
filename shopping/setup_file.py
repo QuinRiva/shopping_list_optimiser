@@ -9,7 +9,7 @@ import yaml
 from . import config
 from .entries import normalise
 
-DEFAULTS = {"deadline_days": 45, "due_soon_days": 7, "hold_if_sale_chance": 0.5}
+DEFAULTS = {"deadline_days": 45, "due_soon_days": 7, "hold_if_sale_chance": 0.5, "upgrade_margin": 0.20}
 
 
 @dataclass
@@ -17,7 +17,7 @@ class Product:
     store: str
     id: str
     name: str
-    preferred: bool = False
+    upgrade: bool = False    # bought instead of the cheapest when its unit price is within the item's margin
 
 
 @dataclass
@@ -29,6 +29,7 @@ class Item:
     quantity: int
     products: list = field(default_factory=list)
     where: str = None    # list-only items bought elsewhere: "pharmacy", "vet", "pet store"
+    upgrade_margin: float = DEFAULTS["upgrade_margin"]
 
     def at(self, store):
         return [p for p in self.products if p.store == store]
@@ -65,10 +66,13 @@ def parse(data):
         for p in raw.get("products") or []:
             if p["store"] not in config.STORES:
                 raise ValueError(f"{name}: store must be one of {', '.join(config.STORES)}, not {p['store']!r}")
-            products.append(Product(p["store"], str(p["id"]), str(p.get("name", "")), bool(p.get("preferred"))))
+            if "preferred" in p:
+                raise ValueError(f"{name}: 'preferred' is gone; mark the dearer product 'upgrade: true' instead")
+            products.append(Product(p["store"], str(p["id"]), str(p.get("name", "")), bool(p.get("upgrade"))))
         item = Item(name, [str(a) for a in raw.get("aliases") or []], kind,
                     int(raw.get("deadline_days", defaults["deadline_days"])), int(raw.get("quantity", 1)), products,
-                    str(raw["where"]) if raw.get("where") else None)
+                    str(raw["where"]) if raw.get("where") else None,
+                    float(raw.get("upgrade_margin", defaults["upgrade_margin"])))
         items.append(item)
         for alias in [name, *item.aliases]:
             for key in {normalise(alias), normalise(alias).rstrip("s")}:
