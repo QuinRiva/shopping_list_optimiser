@@ -1,0 +1,7 @@
+.venv
+data
+secrets
+.git
+research
+plans
+**/__pycache__

@@ -1,0 +1,131 @@
+# Shopping list optimiser (v1)
+
+A household shopping list for the household. Items come in by voice ("Hey Google, add cordial to the
+shopping list") through Google Keep. The page tells whoever is shopping at Coles or Woolworths what
+to buy now, and holds back stock-up items that are likely to go on sale before they are needed.
+The approved intent brief is `plans/shopping-optimiser-v1/intent.mdx`; the evidence behind the sale
+rules is in `research/`.
+
+**Open it:** <http://shopping.tv.home> (home network only), or <http://192.168.0.210:8788>.
+
+## What the page shows
+
+- **Shopping at Coles / Woolworths**, in three groups. Tick an item (✓) as it goes in the bag and
+  it leaves the list. Tap the ✓ again straight away to undo, or put it back from "Recently done"
+  on the main page.
+  - **Needed:** buy-now items; can-wait items within a week of their deadline; can-wait items that
+    rarely go on sale, so there is no point waiting; items not matched yet.
+  - **Worth grabbing:** can-wait items on special at this store now (30% or more below the usual price).
+  - **Holding:** can-wait items kept back, each saying why: on special at the other store now, or
+    likely on sale before they're due.
+- **Delivery:** pick a date. The app picks the cheaper store (comparing the items both stores
+  have), and lists Needed and Worth grabbing items as they will stand on that date. Add them to
+  the trolley yourself, untick anything you couldn't get, then tap **Ordered** and the ticked
+  items leave the list. You can switch to the other store with one tap. Nothing is ever ordered
+  or paid for by the app.
+- **Add an item** box, for typing instead of speaking. "2 milk" or "milk x2" sets the quantity.
+- The footer shows the date of the prices and whether Keep is being read.
+
+### The rules, briefly
+
+- Prices come from hotprices.org (one price per chain per day). The app keeps its own copy, one row
+  per product per day, for the products in `setup.yaml` only, because hotprices sometimes throws a
+  product's history away. The first time a product appears, its history is filled from today's
+  hotprices file plus a Wayback Machine copy from April 2025 (back to September 2023).
+- **Usual price:** the 90th percentile of prices within 91 days either side. **On special:** 30% or
+  more below that.
+- **Likely on sale:** in the product's own history, the share of days (when it wasn't already on
+  sale) after which a sale started within the time left before the item is due. Hold when that is
+  50% or more. The research found this well calibrated; predicting the sale date is not attempted.
+- A can-wait item's deadline counts from the day it was added to the list.
+
+## Running it
+
+It is one Docker Compose service, `shopping-list`, on sloth:
+
+```sh
+cd ~/shopping_list_optimiser
+docker compose up -d --build     # start, or rebuild after a code change
+docker compose logs -f           # what it is doing
+docker compose restart           # not needed after editing setup.yaml
+```
+
+- The page, the Keep poll (every 3 minutes) and the price refresh (daily after 12:00, once
+  hotprices has published) all run in that one process.
+- Data lives outside git: `data/shopping.sqlite` (the list and price history) and
+  `data/hotprices/` (cached downloads). The Keep token is in `secrets/keep.json`.
+- The Caddy route `http://shopping.tv.home` is in `~/homeassistant-edge/config/Caddyfile` (lan-only,
+  like the other `*.tv.home` routes). Port 8788 is published on IPv4 only; nothing is open to the
+  internet.
+- Tests: `docker compose exec shopping python -m pytest -q tests`. Keep is tested against a fake list.
+
+## Editing the setup file
+
+`setup.yaml` says what each item is. Edit it in any editor; the app re-reads it on the next page load,
+and fetches prices for newly added products within five minutes.
+If the file has a mistake, the page shows the error and keeps using the last good version.
+
+```yaml
+  - name: Dishwasher tablets          # what the page shows; also matched against what is said
+    aliases: [dishwasher tabs]        # other ways of saying it (plurals match automatically)
+    kind: can-wait                    # buy-now, or can-wait (held for a sale until the deadline)
+    deadline_days: 45                 # optional; the default is in `defaults:` at the top
+    quantity: 1                       # usual quantity; "add 2 ..." by voice overrides it
+    products:                         # acceptable products; store is coles or woolies
+      - {store: woolies, id: 148368, name: "Finish Ultimate Lemon 46 pack", preferred: true}
+      - {store: coles, id: 3967235, name: "Finish Ultimate Lemon 46 pack"}
+```
+
+- The `id` is the hotprices.org product id; the `name` is only for reading the file.
+- At a store, the app shows the product on special if there is one, otherwise the preferred one,
+  otherwise the cheapest acceptable one.
+- An item said by voice that matches no name or alias still shows on the list, marked
+  **not matched yet**. Add an alias, or a new item, to match it.
+- The current file is a starter set of 14 common items with guessed products. A full draft from the
+  Keep history comes later.
+
+To find product ids, draft entries from names and paste the output into `setup.yaml`, then check it:
+
+```sh
+docker compose exec shopping python scripts/draft_setup.py "baby wipes" "peanut butter"
+docker compose exec shopping python scripts/draft_setup.py --open    # list items not matched yet
+```
+
+It lists the best guess per store and leaves the next few as `#` comments to swap in.
+
+## Getting the Keep token (the owner, once)
+
+The app reads the shared shopping list as **the bot account (`KEEP_EMAIL`)**, the bot account the list is
+shared with. Google no longer allows a password login for this, so it needs a "master token", which
+only someone who can sign in to that account in a browser can create. Until then the page footer
+says "Keep: waiting for the Keep token" and the rest of the app works normally (use the Add box).
+
+1. On a computer, open a **private/incognito** browser window and go to
+   <https://accounts.google.com/EmbeddedSetup>.
+2. Sign in as the bot account (`KEEP_EMAIL`) and accept the terms. The page may then sit on a spinner or a
+   blank page; that is expected.
+3. Open the browser's developer tools (F12) → **Application** (Chrome/Edge) or **Storage** (Firefox)
+   → **Cookies** → `https://accounts.google.com`. Copy the **value** of the cookie named
+   `oauth_token`. It starts with `oauth2_4/`.
+4. Within about five minutes (the cookie expires quickly), on sloth run:
+   ```sh
+   cd ~/shopping_list_optimiser
+   docker compose exec shopping python scripts/keep_token.py
+   ```
+   and paste the cookie when asked. The script swaps it for a master token, checks that it can read
+   Keep, prints the lists it can see, and saves `secrets/keep.json` (readable only by its owner,
+   never in git).
+5. Within three minutes the footer shows `Keep: ok: reading 'Shopping list'`, and items on the Keep
+   list move into the app and disappear from Keep.
+
+Notes:
+
+- The token gives full access to the the bot account account, which is why a bot-only account is used.
+  Keep `secrets/` private.
+- The list is found by its title, "Shopping list" (any case); set `KEEP_LIST_TITLE` in
+  `compose.yaml` if it is called something else.
+- If Google rejects the token later (the footer says so), repeat the steps above.
+- Only unticked Keep items are moved in. Ticked items in Keep are left alone; they are the history
+  that the full setup draft will be built from.
+- Nothing is lost between Keep and the app: an item is saved in the app's database before it is
+  deleted from Keep, and an item seen twice is only added once.

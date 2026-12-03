@@ -1,0 +1,137 @@
+# Shopping list setup: what each list item is, and which products are fine to buy.
+#
+# This is a STARTER file of common items with guessed products, so the page shows real prices
+# from day one. The full version is drafted later from the Keep history. Change anything.
+# The app re-reads this file within a few minutes of a save; no restart needed.
+#
+# Per item:
+#   name       what the page shows; also matched against what is said ("Hey Google, add milk")
+#   aliases    other ways of saying it (plurals are matched automatically)
+#   kind       buy-now   = buy at the next shop
+#              can-wait  = may be held back for a likely sale, until its deadline
+#   deadline_days   can-wait only: days from being added until it must be bought (default below)
+#   quantity   usual quantity; a number said by voice ("add 2 milk") overrides it
+#   products   acceptable products; store is coles or woolies; id is the hotprices.org product id
+#              (scripts/draft_setup.py finds them); mark one preferred: true
+#
+# Items said by voice that match no name or alias still appear on the list, as "not matched yet".
+
+defaults:
+  deadline_days: 45         # can-wait items must be bought within this many days of being added
+  due_soon_days: 7          # within this many days of the deadline, a can-wait item is Needed
+  hold_if_sale_chance: 0.5  # hold a can-wait item back if a sale before it's due is at least this likely
+
+items:
+  - name: Milk
+    aliases: [full cream milk]
+    kind: buy-now
+    quantity: 1
+    products:
+      - {store: coles, id: 8150288, name: "Coles Full Cream Milk 3L", preferred: true}
+      - {store: woolies, id: 888140, name: "Woolworths Full Cream Milk 3L"}
+
+  - name: Bread
+    aliases: [loaf of bread, sandwich bread]
+    kind: buy-now
+    quantity: 1
+    products:
+      - {store: coles, id: 1139480, name: "Tip Top The One Wholemeal Sandwich Bread 700g", preferred: true}
+      - {store: woolies, id: 749588, name: "Tip Top The One Wholemeal Sandwich Bread 700g"}
+
+  - name: Eggs
+    aliases: [egg, free range eggs]
+    kind: buy-now
+    quantity: 1
+    products:
+      - {store: coles, id: 9453478, name: "Coles Free Range Eggs 12 pack 700g", preferred: true}
+      - {store: woolies, id: 224763, name: "Woolworths Free Range Eggs 12 pack 700g"}
+
+  - name: Bananas
+    aliases: [banana]
+    kind: buy-now
+    quantity: 6
+    products:
+      - {store: coles, id: 409499, name: "Coles Bananas (each)", preferred: true}
+      - {store: woolies, id: 133211, name: "Cavendish Bananas (each)"}
+
+  - name: Butter
+    aliases: [salted butter]
+    kind: buy-now
+    quantity: 1
+    products:
+      - {store: coles, id: 210160, name: "Coles Salted Butter 500g", preferred: true}
+      - {store: woolies, id: 48650, name: "Woolworths Salted Butter 500g"}
+
+  - name: Cordial
+    aliases: [lemon cordial]
+    kind: can-wait
+    quantity: 1
+    products:
+      - {store: coles, id: 6875280, name: "Bickford's Lemon Cordial 750ml"}
+      - {store: woolies, id: 193645, name: "Bickford's Lemon Cordial 750ml", preferred: true}
+
+  - name: Coffee
+    aliases: [instant coffee, moccona]
+    kind: can-wait
+    quantity: 1
+    products:
+      - {store: coles, id: 9693915, name: "Moccona Classic Medium Roast 400g", preferred: true}
+      - {store: woolies, id: 208575, name: "Moccona Classic Medium Roast 400g"}
+
+  - name: Tea bags
+    aliases: [tea, english breakfast tea]
+    kind: can-wait
+    quantity: 1
+    products:
+      - {store: coles, id: 304752, name: "Twinings English Breakfast 100 pack", preferred: true}
+      - {store: woolies, id: 72618, name: "Twinings English Breakfast 100 pack"}
+
+  - name: Laundry liquid
+    aliases: [laundry detergent, washing liquid, cold power]
+    kind: can-wait
+    quantity: 1
+    products:
+      - {store: coles, id: 3774606, name: "Cold Power Sensitive Laundry Liquid 2L", preferred: true}
+      - {store: woolies, id: 88334, name: "Cold Power Sensitive Clean Laundry Liquid 2L"}
+
+  - name: Dishwasher tablets
+    aliases: [dishwasher tabs, finish tablets]
+    kind: can-wait
+    quantity: 1
+    products:
+      - {store: coles, id: 3967235, name: "Finish Ultimate Lemon 46 pack"}
+      - {store: woolies, id: 148368, name: "Finish Ultimate Lemon 46 pack", preferred: true}
+      - {store: coles, id: 3967188, name: "Coles Ultra Dishwasher Tablets 40 pack"}
+
+  - name: Toilet paper
+    aliases: [toilet roll, loo paper]
+    kind: can-wait
+    quantity: 1
+    products:
+      - {store: coles, id: 3055202, name: "Quilton King Size Gold 4 Ply 20 pack", preferred: true}
+      - {store: woolies, id: 851925, name: "Quilton White 3 Ply 24 pack"}
+
+  - name: Olive oil
+    aliases: [extra virgin olive oil]
+    kind: can-wait
+    quantity: 1
+    products:
+      - {store: woolies, id: 237418, name: "Cobram Estate Classic Extra Virgin 750ml", preferred: true}
+      - {store: coles, id: 4491469, name: "Cobram Estate Extra Virgin 750ml"}
+      - {store: coles, id: 5607376, name: "Coles Extra Virgin Olive Oil 1L"}
+
+  - name: Passata
+    aliases: [tomato passata, tomato puree]
+    kind: can-wait
+    quantity: 2
+    products:
+      - {store: coles, id: 1809266, name: "Mutti Passata 700g", preferred: true}
+      - {store: woolies, id: 795297, name: "Mutti Passata 700g"}
+
+  - name: Tim Tams
+    aliases: [tim tam]
+    kind: can-wait
+    quantity: 1
+    products:
+      - {store: coles, id: 329607, name: "Tim Tam Original 200g", preferred: true}
+      - {store: woolies, id: 36066, name: "Tim Tam Original 200g"}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Shopping list</h1>
+<a class="big" href="/shop/coles">Shopping at Coles</a>
+<a class="big" href="/shop/woolies">Shopping at Woolworths</a>
+<a class="big" href="/delivery">Delivery</a>
+
+<form class="add" method="post" action="/add">
+  <input type="text" name="text" placeholder="Add an item (e.g. 2 milk)" autocomplete="off">
+  <button class="btn">Add</button>
+</form>
+
+<h2>On the list <small>{{ rows|length }}</small></h2>
+{% if rows %}
+<ul class="items">
+{% for e, item in rows %}
+  <li>
+    <form class="tickform" method="post" action="/tick">
+      <input type="hidden" name="id" value="{{ e.id }}"><input type="hidden" name="how" value="ticked on the list">
+      <button class="tick" title="Tick">✓</button>
+    </form>
+    <div class="what">
+      <div class="name">{{ item.name if item else e.text }}{% if e.quantity %} <span class="qty">× {{ e.quantity }}</span>{% endif %}
+        {% if not item %}<span class="tag unmatched">not matched yet</span>{% endif %}</div>
+      <div class="why">{{ "buy now" if item and item.kind == "buy-now" else ("can wait " ~ item.deadline_days ~ " days" if item else "") }}
+        · added {{ e.added_at[:10]|day }}{{ " by voice" if e.source == "keep" }}{% if item and item.name|lower != e.text|lower %} · “{{ e.text }}”{% endif %}</div>
+    </div>
+  </li>
+{% endfor %}
+</ul>
+{% else %}<div class="empty">The list is empty.</div>{% endif %}
+
+{% if done %}
+<h2>Recently done <small>tap ✓ to put back</small></h2>
+<ul class="items">
+{% for e in done %}
+  <li class="gone">
+    <form class="tickform" method="post" action="/undo"><input type="hidden" name="id" value="{{ e.id }}">
+      <button class="tick" title="Put back">✓</button></form>
+    <div class="what"><div class="name">{{ e.text }}</div><div class="why">{{ e.done_how }}, {{ e.done_at[:10]|day }} {{ e.done_at[11:16] }}</div></div>
+  </li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

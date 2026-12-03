@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Delivery{% endblock %}
+{% block body %}
+<nav><a href="/">← List</a></nav>
+<h1>Delivery</h1>
+<form method="get" action="/delivery" class="add">
+  <input type="date" name="date" value="{{ day.isoformat() }}" min="{{ today.isoformat() }}" onchange="this.form.submit()">
+  {% if chosen %}<input type="hidden" name="store" value="{{ chosen }}">{% endif %}
+  <button class="btn">Show</button>
+</form>
+
+<p>
+  <b>{{ stores[b.store] }}</b>{% if not chosen %} is cheaper{% endif %}{% if b.common %}:
+  {% for s, label in stores.items() %}{{ label }} {{ b.totals[s]|money }}{{ " vs " if not loop.last }}{% endfor %}
+  for the {{ b.common }} item{{ "s" if b.common != 1 }} both stores have{% endif %}.
+  {% for s, label in stores.items() if s != b.store %}<a href="/delivery?date={{ day.isoformat() }}&store={{ s }}">Use {{ label }} instead</a>{% endfor %}
+</p>
+
+<form method="post" action="/ordered">
+  <input type="hidden" name="store" value="{{ b.store }}">
+  <input type="hidden" name="date" value="{{ day.isoformat() }}">
+  <h2>Add to the {{ stores[b.store] }} trolley <small>{{ b.lines|length }} · about {{ b.total|money }}</small></h2>
+  {% if b.lines %}
+  <ul class="items">
+  {% for l in b.lines %}
+    <li>
+      <input type="checkbox" name="id" value="{{ l.entry.id }}" checked style="width:22px;height:22px;margin-top:4px">
+      <div class="what">
+        <div class="name">{{ l.item.name if l.item else l.entry.text }}
+          {% if l.qty > 1 %}<span class="qty">× {{ l.qty }}</span>{% endif %}
+          {% if not l.item %}<span class="tag unmatched">not matched yet</span>{% endif %}
+          {% if l.offer and l.offer.on_sale %}<span class="tag">{{ "%.0f"|format(l.offer.saving * 100) }}% off</span>{% endif %}
+        </div>
+        {% if l.offer %}<div class="prod">{{ l.offer.name }}{% if l.offer.size %} {{ l.offer.size }}{% endif %}</div>{% endif %}
+        {% if l.why %}<div class="why">{{ l.why }}</div>{% endif %}
+      </div>
+      <div class="price {{ 'sale' if l.offer and l.offer.on_sale }}">{{ l.cost|money }}</div>
+    </li>
+  {% endfor %}
+  </ul>
+  <button class="btn wide">Ordered: take the ticked items off the list</button>
+  {% else %}
+  <div class="empty">Nothing to order.</div>
+  {% endif %}
+</form>
+
+{% if b.holding %}
+<h2>Still holding <small>{{ b.holding|length }}</small></h2>
+<ul class="items">{% for l in b.holding %}
+  <li><div class="what"><div class="name">{{ l.item.name }}</div><div class="why">{{ l.why }}</div></div></li>
+{% endfor %}</ul>
+{% endif %}
+<p class="status">Uses today's prices; specials change on Wednesdays.</p>
+{% endblock %}
