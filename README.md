@@ -6,7 +6,7 @@ to buy now, and holds back stock-up items that are likely to go on sale before t
 The approved intent brief is `plans/shopping-optimiser-v1/intent.mdx`; the evidence behind the sale
 rules is in `research/`.
 
-**Open it:** <http://shopping.tv.home> (home network only), or <http://192.168.0.210:8788>.
+**Open it:** <http://shopping.tv.home> (home network only), or <http://127.0.0.1:8788 (loopback only)>.
 
 ## What the page shows
 

@@ -88,7 +88,9 @@ document.addEventListener("submit", async (ev) => {
   const li = f.closest("li");
   const undoing = li.classList.contains("gone");
   const body = new FormData(f);
-  const r = await fetch(undoing ? "/undo" : "/tick", { method: "POST", body, headers: { "X-Requested-With": "fetch" } });
+  const r = await fetch(undoing ? "/undo" : "/tick", { method: "POST", body, headers: { "X-Requested-With": "fetch" }, redirect: "manual" });
+  // A lapsed sign-in answers with a redirect or 401, not our reply: reload so the gate can sign us in again.
+  if (r.type === "opaqueredirect" || r.status === 401 || r.status === 403) { location.reload(); return; }
   if (r.ok) li.classList.toggle("gone", !undoing);
 });
 </script>

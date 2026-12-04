@@ -6,7 +6,7 @@ services:
     container_name: shopping-list
     restart: unless-stopped
     ports:
-      - "0.0.0.0:8788:8788"  # IPv4 only, so no public IPv6 address reaches it; the router forwards nothing here
+      - "127.0.0.1:8788:8788"  # loopback only: reached through Caddy and the Authentik sign-in gate
     environment:
       TZ: Australia/Sydney
       DATA_DIR: /data
