@@ -29,9 +29,9 @@
     <li>
       <input type="checkbox" name="id" value="{{ l.entry.id }}" checked style="width:22px;height:22px;margin-top:4px">
       <div class="what">
-        <div class="name">{{ l.item.name if l.item else l.entry.text }}
+        {% set n = l.item.name if l.item else l.entry.text %}<div class="name"><a class="item" href="/item/{{ n|urlencode }}?back={{ request.full_path|urlencode }}">{{ n }}</a>
           {% if l.qty > 1 %}<span class="qty">× {{ l.qty }}</span>{% endif %}
-          {% if not l.item %}<span class="tag unmatched">not matched yet</span>{% endif %}
+          {% if not l.item %}<span class="tag unmatched">not set up: tap to set up</span>{% endif %}
           {% if l.offer and l.offer.on_sale %}<span class="tag">{{ "%.0f"|format(l.offer.saving * 100) }}% off</span>{% endif %}
         </div>
         {% if l.offer %}<div class="prod">{{ l.offer.name }}{% if l.offer.size %} {{ l.offer.size }}{% endif %}</div>{% endif %}

@@ -56,7 +56,7 @@ def page_status(c):
 @app.get("/")
 def home():
     c = conn()
-    setup = setup_file.load()
+    setup = current_setup(c)
     rows = [(e, setup.match(e["text"])) for e in entries.open_entries(c)]
     return render_template("home.html", rows=rows, done=entries.recently_done(c), st=page_status(c),
                            stores=config.STORES)
@@ -75,7 +75,7 @@ def shop(store):
 @app.get("/other")
 def other():
     c = conn()
-    setup = setup_file.load()
+    setup = current_setup(c)
     groups = lists.other_shops(c, setup)
     return render_template("other.html", groups=sorted(groups.items()), name=lambda e: lists.item_name(setup, e),
                            st=page_status(c))
@@ -88,7 +88,7 @@ def move_other_shops():
     e = c.execute("SELECT * FROM entries WHERE id = ?", (int(request.form["id"]),)).fetchone()
     if e is None:
         abort(404)
-    entries.set_other_shops(c, lists.item_name(setup_file.load(), e), request.form.get("other") == "1")
+    entries.set_other_shops(c, lists.item_name(current_setup(c), e), request.form.get("other") == "1")
     return redirect(request.form.get("back") or "/", 303)
 
 
@@ -106,12 +106,25 @@ def items():
                            st=page_status(c))
 
 
-def find_item(name):
-    n = entries.normalise(name)
-    item = next((i for i in setup_file.load().items if entries.normalise(i.name) == n), None)
+def find_item(name, create=False):
+    """The item a name means. Words no item knows are 404, or (create=True) become an item of their own."""
+    c = conn()
+    item = choices.find(c, setup_file.load(), name)
+    if item is None and create and name.strip():
+        item = choices.find(c, setup_file.load(), choices.create(c, name))
     if item is None:
         abort(404)
     return item
+
+
+def suggestions(setup, words, n=2):
+    """Items whose name or aliases share a word with `words` ("can of drink" -> Soft drink)."""
+    stop = {"a", "an", "of", "the", "for", "and", "some", "more"}
+    def ws(t):
+        return {w.rstrip("s") for w in entries.normalise(t).split()} - stop
+    mine = ws(words)
+    scored = [(max(len(mine & ws(a)) for a in [i.name, *i.aliases]), i.name) for i in setup.items]
+    return [name for score, name in sorted(scored, key=lambda x: (-x[0], x[1])) if score][:n]
 
 
 def safe_back(v):
@@ -123,7 +136,11 @@ def item_page(name):
     """One item's products grouped by brand, with Never / OK / Prefer / Only per brand, and a search of both
     stores' ranges to add the right product."""
     c = conn()
-    item = find_item(name)
+    item = choices.find(c, setup_file.load(), name)
+    new = item is None
+    if new:   # words no item knows yet ("corn flakes"): picking a product makes it an item
+        name = " ".join(name.split())
+        item = setup_file.Item(name[:1].upper() + name[1:], [], "buy-now", 0, 1)
     opts, brand_rules = choices.options(c, item)
     asof = lists.asof_dates(c)
     offers = [lists.offer(c, o.product, asof.get(o.product.store)) for o in opts]
@@ -139,7 +156,7 @@ def item_page(name):
     brands = [(key, rs[0][0].brand, choices.brand_state(key, opts, brand_rules),
                sorted(rs, key=lambda r: (r[0].product.store, r[1].unit_price or 1e9)))
               for key, rs in sorted(brands.items(), key=order)]
-    q = request.args.get("q", "").strip()
+    q = request.args.get("q", "").strip() or (name if new else "")
     results = None
     if q:
         listed = {(o.product.store, o.product.id): o for o in opts}
@@ -148,7 +165,11 @@ def item_page(name):
             results[s] = ([(lists.Offer(s, p["id"], p["name"], lists.size_text(p["quantity"], p["unit"]), p["price"],
                                         None, None, False, False, p["quantity"], p["unit"]), listed.get((s, p["id"])))
                            for p in ps], total)
-    return render_template("item.html", item=item, picks=picks, brands=brands, q=q, results=results,
+    current = current_setup(c)
+    return render_template("item.html", item=item, new=new, picks=picks, brands=brands, q=q, results=results,
+                           suggest=suggestions(current, item.name) if new else [],
+                           all_items=sorted(i.name for i in current.items) if new else [],
+                           said_as=choices.app_aliases(c, item),
                            back=safe_back(request.args.get("back")), back_label=back_label(request.args.get("back")),
                            margin=f"{item.upgrade_margin:.0%}",
                            st=page_status(c))
@@ -178,7 +199,7 @@ def item_brand(name):
 
 @app.post("/item/<path:name>/product")
 def item_product(name):
-    c, item = conn(), find_item(name)
+    c, item = conn(), find_item(name, create=request.form.get("do") in ("add", "only"))
     store, pid, do = request.form["store"], request.form["id"], request.form.get("do")
     if store not in config.STORES:
         abort(400)
@@ -196,6 +217,31 @@ def item_product(name):
     except KeyError:
         abort(404)
     return back_to_item(item, "" if do in ("add", "only") else f"#p-{store}-{pid}")
+
+
+@app.post("/item/<path:name>/same-as")
+def item_same_as(name):
+    """Words no item knows mean an existing item from now on."""
+    c = conn()
+    target = find_item(request.form["item"])
+    choices.same_as(c, name, target)
+    return redirect(f"/item/{quote(target.name)}?back={quote(safe_back(request.form.get('back')))}", 303)
+
+
+@app.post("/item/<path:name>/forget")
+def item_forget(name):
+    item = find_item(name)
+    choices.forget_alias(conn(), request.form["alias"])
+    return back_to_item(item)
+
+
+@app.post("/item/<path:name>/kind")
+def item_kind(name):
+    item = find_item(name)
+    if request.form.get("kind") not in ("buy-now", "can-wait"):
+        abort(400)
+    choices.set_kind(conn(), item, request.form["kind"])
+    return back_to_item(item)
 
 
 @app.get("/delivery")

@@ -1,5 +1,9 @@
 """Corrections made on an item's page, applied on top of setup.yaml (which the app never writes).
 
+- Words setup.yaml doesn't know ("corn flakes") become an item of their own when a product is picked for
+  them, or are said to be the same as an existing item ("can of drink" is Soft drink).
+- An item's kind (buy now / can wait) can be changed.
+
 - A brand of an item is Never (excluded), OK (competes on unit price), Prefer (an upgrade: bought
   when within the item's margin of the cheapest) or Only (at a store where the item has a product of
   that brand, every other brand is excluded). With no choice made, setup.yaml's upgrade marks stand.
@@ -12,7 +16,7 @@ from dataclasses import dataclass, replace
 from . import catalogue, config, prices
 from .db import now
 from .entries import normalise
-from .setup_file import Product, Setup
+from .setup_file import Item, Product, Setup
 
 RULES = ("never", "ok", "prefer", "only")
 
@@ -70,16 +74,50 @@ def brand_state(brand_key, opts, brand_rules):
     return "prefer" if mine and all(o.product.upgrade for o in mine) else "ok"
 
 
+def _base(conn, setup):
+    """setup.yaml's items plus those made in the app, with kinds changed in the app: before product choices."""
+    settings = {r["item"]: r for r in conn.execute("SELECT * FROM item_settings")}
+    known = {normalise(i.name) for i in setup.items}
+    items = setup.items + [Item(r["name"], [], "buy-now", setup.defaults["deadline_days"], 1, [],
+                                upgrade_margin=setup.defaults["upgrade_margin"])
+                           for k, r in settings.items() if r["created"] and k not in known]
+    out = []
+    for item in items:
+        r = settings.get(normalise(item.name))
+        out.append(replace(item, kind=r["kind"]) if r and r["kind"] else item)
+    return out
+
+
 def apply(conn, setup):
-    """The setup with every item's choices applied: excluded products dropped, added ones in."""
-    if not conn.execute("SELECT 1 FROM brand_rules UNION ALL SELECT 1 FROM product_rules LIMIT 1").fetchone():
+    """The setup with the app's choices applied: items made in the app, "same as" words, kinds, and each
+    item's products (excluded ones dropped, added ones in)."""
+    if not conn.execute("SELECT 1 FROM brand_rules UNION ALL SELECT 1 FROM product_rules UNION ALL "
+                        "SELECT 1 FROM item_settings UNION ALL SELECT 1 FROM aliases LIMIT 1").fetchone():
         return setup
-    items = []
-    for item in setup.items:
-        opts, _ = options(conn, item)
-        items.append(replace(item, products=[o.product for o in opts if not o.excluded]))
-    by_id = {id(a): b for a, b in zip(setup.items, items)}
-    return Setup(setup.defaults, items, {k: by_id[id(v)] for k, v in setup.index.items()}, setup.error)
+    base = _base(conn, setup)
+    items = [replace(item, products=[o.product for o in options(conn, item)[0] if not o.excluded]) for item in base]
+    by_name = {normalise(i.name): i for i in items}
+    index = {k: by_name[normalise(v.name)] for k, v in setup.index.items()}
+    for item in items[len(setup.items):]:
+        for key in {normalise(item.name), normalise(item.name).rstrip("s")}:
+            index.setdefault(key, item)
+    for r in conn.execute("SELECT alias, item FROM aliases"):
+        if r["item"] in by_name:
+            for key in {r["alias"], r["alias"].rstrip("s")}:
+                index[key] = by_name[r["item"]]
+    return Setup(setup.defaults, items, index, setup.error)
+
+
+def find(conn, setup, name):
+    """The item a name means (its own name, an alias or a "same as"), before product choices; or None."""
+    base = {normalise(i.name): i for i in _base(conn, setup)}
+    item = base.get(normalise(name)) or apply(conn, setup).match(name)
+    return item and base[normalise(item.name)]
+
+
+def app_aliases(conn, item):
+    return [r["alias"] for r in conn.execute("SELECT alias FROM aliases WHERE item = ? ORDER BY alias",
+                                             (normalise(item.name),))]
 
 
 def wanted(conn, setup):
@@ -144,3 +182,33 @@ def use_only(conn, item, store, pid):
             if o.brand_key == mine.brand_key and o is not mine:
                 set_never(conn, item, o.product.store, o.product.id)
         set_brand(conn, item, mine.brand_key, "ok")
+
+
+def create(conn, name):
+    """Make an item in the app for words setup.yaml doesn't know. Returns it (buy now, quantity 1)."""
+    name = " ".join(name.split())
+    name = name[:1].upper() + name[1:]
+    with conn:
+        conn.execute("INSERT OR IGNORE INTO item_settings(item, name, created, kind, at) VALUES (?, ?, 1, NULL, ?)",
+                     (normalise(name), name, now().isoformat()))
+    return name
+
+
+def same_as(conn, words, item):
+    """Words that mean an existing item from now on."""
+    with conn:
+        conn.execute("INSERT OR REPLACE INTO aliases VALUES (?, ?, ?)", (normalise(words), normalise(item.name), now().isoformat()))
+
+
+def forget_alias(conn, words):
+    with conn:
+        conn.execute("DELETE FROM aliases WHERE alias = ?", (normalise(words),))
+
+
+def set_kind(conn, item, kind):
+    if kind not in ("buy-now", "can-wait"):
+        raise ValueError(kind)
+    with conn:
+        conn.execute("INSERT OR IGNORE INTO item_settings(item, name, created, kind, at) VALUES (?, ?, 0, NULL, ?)",
+                     (normalise(item.name), item.name, now().isoformat()))
+        conn.execute("UPDATE item_settings SET kind = ?, at = ? WHERE item = ?", (kind, now().isoformat(), normalise(item.name)))

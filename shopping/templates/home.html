@@ -22,8 +22,8 @@
       <button class="tick" title="Tick">✓</button>
     </form>
     <div class="what">
-      <div class="name">{{ item.name if item else e.text }}{% if e.quantity %} <span class="qty">× {{ e.quantity }}</span>{% endif %}
-        {% if not item %}<span class="tag unmatched">not matched yet</span>{% endif %}</div>
+      <div class="name"><a class="item" href="/item/{{ (item.name if item else e.text)|urlencode }}?back=/">{{ item.name if item else e.text }}</a>{% if e.quantity %} <span class="qty">× {{ e.quantity }}</span>{% endif %}
+        {% if not item %}<span class="tag unmatched">not set up: tap to set up</span>{% endif %}</div>
       <div class="why">{{ "buy now" if item and item.kind == "buy-now" else ("can wait " ~ item.deadline_days ~ " days" if item else "") }}
         · added {{ e.added_at[:10]|day }}{{ " by voice" if e.source == "keep" }}{% if item and item.name|lower != e.text|lower %} · “{{ e.text }}”{% endif %}</div>
     </div>

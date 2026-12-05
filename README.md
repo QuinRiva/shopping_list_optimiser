@@ -27,7 +27,7 @@ rules is in `research/`.
   pages. Items set up with `where:` land here, and so does anything moved with **Not a supermarket
   thing** on the Coles or Woolworths page. The app remembers that name (in its database, never in
   `setup.yaml`), so the same item lands here next time, from Keep too. **Back to supermarket** undoes it.
-- **An item's page** (tap an item's name or product on the Coles or Woolworths page, or on `/items`):
+- **An item's page** (tap an item's name or product on the main list, the Coles, Woolworths or delivery page, or `/items`):
   - **Today's pick** at each store.
   - **Wrong product? Find the right one:** searches both stores' whole range (the hotprices files the
     app already downloads). **Add** puts a product alongside the listed ones; **Use only this** adds it
@@ -36,6 +36,11 @@ rules is in `research/`.
     **Never** (not bought), **OK** (competes on unit price), **Prefer** (an upgrade: bought when at most
     20% dearer) or **Only** (no other brand at a store where this brand is listed). Each product also
     has **Never this one** (and **Allow again**); a product added from the search has **Remove**.
+  - **Buy now / Can wait for a sale** switches the item's kind.
+  - **Words not set up yet** ("Corn flakes", "Can of drink", tagged *not set up* on the lists) open the
+    same page: tap **Same as …** an existing item (remembered, so the words match it from now on; shown
+    on that item's page as "Also means", with ✕ to forget it), or find the product and tap **Add**,
+    which makes a new item (bought now, usually 1).
   - These choices are kept in the app's database, on top of `setup.yaml` (which the app never writes),
     keyed by item name, brand and product id, so they survive a re-draft of the file. They change the
     Coles, Woolworths and delivery lists straight away.

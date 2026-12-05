@@ -8,9 +8,9 @@
     <button class="tick" title="Tick">✓</button>
   </form>
   <div class="what">
-    <div class="name">{% if l.item %}<a class="item" href="/item/{{ l.item.name|urlencode }}?back={{ request.full_path|urlencode }}">{{ l.item.name }}</a>{% else %}{{ l.entry.text }}{% endif %}
+    <div class="name">{% if l.item %}<a class="item" href="/item/{{ l.item.name|urlencode }}?back={{ request.full_path|urlencode }}">{{ l.item.name }}</a>{% else %}<a class="item" href="/item/{{ l.entry.text|urlencode }}?back={{ request.full_path|urlencode }}">{{ l.entry.text }}</a>{% endif %}
       {% if l.qty > 1 %}<span class="qty">× {{ l.qty }}</span>{% endif %}
-      {% if not l.item %}<span class="tag unmatched">not matched yet</span>{% endif %}
+      {% if not l.item %}<span class="tag unmatched">not set up: tap to set up</span>{% endif %}
       {% if l.offer and l.offer.on_sale %}<span class="tag">{{ "%.0f"|format(l.offer.saving * 100) }}% off</span>{% endif %}
     </div>
     {% if l.offer %}<div class="prod"><a class="plain" href="/item/{{ l.item.name|urlencode }}?back={{ request.full_path|urlencode }}">{{ l.offer.name }}{% if l.offer.size %} {{ l.offer.size }}{% endif %}</a>

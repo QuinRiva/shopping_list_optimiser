@@ -13,7 +13,40 @@
 {% endmacro %}
 {% set action = "/item/" ~ item.name|urlencode %}
 <nav><a href="{{ back }}">← {{ back_label }}</a></nav>
-<h1>{{ item.name }} <small class="qty">{{ "buy now" if item.kind == "buy-now" else "can wait " ~ item.deadline_days ~ " days" }} · usually {{ item.quantity }}</small></h1>
+{% if new %}
+<h1>{{ item.name }} <small class="qty">not set up yet</small></h1>
+<div class="setup">
+  <p>The app doesn't know what “{{ item.name }}” is yet. Either:</p>
+  <p><b>It's something already set up</b>, said another way:</p>
+  <div class="acts">
+  {% for n in suggest %}
+    <form method="post" action="{{ action }}/same-as"><input type="hidden" name="item" value="{{ n }}">
+      <input type="hidden" name="back" value="{{ back }}"><button class="small strong">Same as {{ n }}</button></form>
+  {% endfor %}
+  </div>
+  <form class="add" method="post" action="{{ action }}/same-as">
+    <input type="hidden" name="back" value="{{ back }}">
+    <select name="item" required><option value="">{{ "Something else…" if suggest else "Pick an item…" }}</option>
+      {% for n in all_items %}<option>{{ n }}</option>{% endfor %}</select>
+    <button class="btn">Same as</button>
+  </form>
+  <p><b>Or it's new:</b> find it below and tap <i>Add</i> (add a few to let the cheapest win). It becomes an
+    item of its own, bought now, usually 1.</p>
+</div>
+{% else %}
+<h1>{{ item.name }} <small class="qty">usually {{ item.quantity }}{% if item.kind == "can-wait" %} · deadline {{ item.deadline_days }} days{% endif %}</small></h1>
+<form class="seg" method="post" action="{{ action }}/kind">
+  <input type="hidden" name="back" value="{{ back }}">
+  {% for k, text in (("buy-now", "Buy now"), ("can-wait", "Can wait for a sale")) %}
+    <button name="kind" value="{{ k }}" class="{{ 'on' if item.kind == k }}" {% if item.kind == k %}aria-pressed="true"{% endif %}>{{ text }}</button>
+  {% endfor %}
+</form>
+{% if said_as %}
+<div class="acts">Also means:
+  {% for a in said_as %}<form method="post" action="{{ action }}/forget"><input type="hidden" name="alias" value="{{ a }}">
+    <input type="hidden" name="back" value="{{ back }}"><button class="small" title="Forget">“{{ a }}” ✕</button></form>{% endfor %}
+</div>
+{% endif %}
 
 <h2>Today's pick</h2>
 <ul class="items">
@@ -27,8 +60,9 @@
   </li>
 {% endfor %}
 </ul>
+{% endif %}
 
-<h2 id="search">Wrong product? Find the right one</h2>
+<h2 id="search">{{ "Find it at Coles and Woolworths" if new else "Wrong product? Find the right one" }}</h2>
 <form class="add" method="get" action="{{ action }}#search">
   <input type="hidden" name="back" value="{{ back }}">
   <input type="search" name="q" value="{{ q }}" placeholder="Search Coles and Woolworths" autocomplete="off" enterkeyhint="search">
@@ -58,6 +92,7 @@
   <p class="status">Add: it competes with the products listed. Use only this: it replaces everything listed at that store.</p>
 {% endif %}
 
+{% if not new %}
 <h2>Brands</h2>
 <p class="status" style="margin:0 0 8px">Never: not bought. OK: the cheapest per kg or litre wins. Prefer: bought when at most {{ margin }} dearer. Only: no other brand at that store. ✓ is today's pick.</p>
 {% for key, label, state, rs in brands %}
@@ -93,5 +128,6 @@
 {% else %}
 <div class="empty">No products yet{% if item.where %}: bought at the {{ item.where }}{% endif %}. Search above to add one.</div>
 {% endfor %}
+{% endif %}
 <p class="status">Choices here are kept by the app, on top of setup.yaml, and apply to the Coles, Woolworths and delivery lists straight away.</p>
 {% endblock %}

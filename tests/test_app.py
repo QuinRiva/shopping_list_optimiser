@@ -482,7 +482,8 @@ def test_butter_wrong_product_fixed_on_the_item_page(conn, shop, tmp_path, monke
     for path in ("/", "/shop/coles", "/shop/woolies", "/delivery", "/items", "/other", "/item/Butter",
                  "/item/Butter?q=butter"):
         assert client.get(path).status_code == 200, path
-    assert client.get("/item/Nope").status_code == 404
+    assert "not set up yet" in client.get("/item/Nope").get_data(as_text=True)
+    assert client.post("/item/Nope/brand", data={"brand": "x", "rule": "never"}).status_code == 404
 
 
 def test_delivery_compares_the_same_items_at_both_stores(conn):
@@ -513,3 +514,53 @@ def test_products_link_to_the_store_website():
     assert o(5393910, 1, 1).url == "https://www.coles.com.au/product/5393910"
     assert lists.Offer("woolies", "223865", "", "", 1, 1, None, False, False).url == \
         "https://www.woolworths.com.au/shop/productdetails/223865"
+
+
+@pytest.fixture
+def client(conn, shop, tmp_path, monkeypatch):
+    import yaml
+    setup_path = tmp_path / "setup.yaml"
+    setup_path.write_text(yaml.safe_dump({"items": [*BUTTER["items"],
+        {"name": "Soft drink", "aliases": ["soda"], "products": [{"store": "woolies", "id": 24}]}]}))
+    monkeypatch.setattr(config, "SETUP_FILE", setup_path)
+    monkeypatch.setattr(config, "DB_FILE", tmp_path / "t.sqlite")
+    setup_file._cache.update(mtime=None, setup=None)
+    return web.app.test_client()
+
+
+def names_on(conn, store):
+    s = choices.apply(conn, setup_file.load())
+    return {l.entry["text"]: (l.item.name if l.item else None, l.offer.product_id if l.offer else None)
+            for g in lists.shopping(conn, s, store).values() for l in g}
+
+
+def test_words_not_set_up_become_an_item_or_mean_an_existing_one(conn, client):
+    entries.add(conn, "Spreadable stuff", "manual")
+    entries.add(conn, "Can of drink", "manual")
+    page = client.get("/shop/coles").get_data(as_text=True)
+    assert 'href="/item/Can%20of%20drink?back=' in page and "not set up: tap to set up" in page
+
+    # "Can of drink" is Soft drink: suggested, and remembered for next time
+    page = client.get("/item/Can%20of%20drink?back=/shop/coles").get_data(as_text=True)
+    assert "not set up yet" in page and "Same as Soft drink" in page
+    r = client.post("/item/Can of drink/same-as", data={"item": "Soft drink", "back": "/shop/coles"})
+    assert r.headers["Location"].startswith("/item/Soft%20drink")
+    assert names_on(conn, "woolies")["Can of drink"] == ("Soft drink", "24")
+    assert "“can of drink” ✕" in client.get("/item/Soft drink").get_data(as_text=True)
+
+    # "Spreadable stuff" is new: adding a product makes it an item, with that product
+    assert "Lurpak" in client.get("/item/Spreadable stuff?q=lurpak spreadable").get_data(as_text=True)
+    client.post("/item/Spreadable stuff/product", data={"store": "coles", "id": "13", "do": "add"})
+    assert names_on(conn, "coles")["Spreadable stuff"] == ("Spreadable stuff", "13")
+    assert "Today's pick" in client.get("/item/Spreadable stuff").get_data(as_text=True)
+
+    # kind can be changed, and survives a restart (a fresh connection)
+    client.post("/item/Spreadable stuff/kind", data={"kind": "can-wait"})
+    assert choices.find(conn, setup_file.load(), "spreadable stuff").kind == "can-wait"
+    assert choices.apply(conn, setup_file.load()).match("can of drink").name == "Soft drink"
+
+    # and "same as" can be forgotten
+    client.post("/item/Soft drink/forget", data={"alias": "can of drink"})
+    assert names_on(conn, "coles")["Can of drink"] == (None, None)
+    for path in ("/", "/shop/coles", "/shop/woolies", "/delivery", "/items", "/other"):
+        assert client.get(path).status_code == 200, path

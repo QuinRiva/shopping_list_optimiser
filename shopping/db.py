@@ -66,6 +66,21 @@ CREATE TABLE IF NOT EXISTS product_rules(
   at TEXT NOT NULL,
   PRIMARY KEY(item, store, product_id)
 );
+-- Items made in the app for words setup.yaml doesn't know (created = 1), and per-item settings that win
+-- over setup.yaml (kind). Keyed by the item's name, normalised.
+CREATE TABLE IF NOT EXISTS item_settings(
+  item TEXT PRIMARY KEY,
+  name TEXT NOT NULL,           -- as shown
+  created INTEGER NOT NULL,
+  kind TEXT,                    -- buy-now | can-wait, or NULL for setup.yaml's
+  at TEXT NOT NULL
+);
+-- "Same as": words (normalised) that mean an existing item, e.g. "can of drink" -> Soft drink.
+CREATE TABLE IF NOT EXISTS aliases(
+  alias TEXT PRIMARY KEY,
+  item TEXT NOT NULL,           -- the item's name, normalised
+  at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS status(key TEXT PRIMARY KEY, value TEXT, at TEXT);
 """
 

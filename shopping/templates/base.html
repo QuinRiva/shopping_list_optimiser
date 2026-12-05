@@ -40,7 +40,7 @@
   li.gone button.tick { background: var(--accent); color: var(--on-accent); }
   input[type=text], input[type=date], input[type=search] { font-size: 1rem; padding: 10px; border:1px solid var(--line); border-radius: 10px; width: 100%; background: var(--card); color: var(--fg); }
   form.add { display:flex; gap: 8px; margin: 10px 0; }
-  .btn { font-size: 1rem; padding: 10px 16px; border: 0; border-radius: 10px; background: var(--accent); color:var(--on-accent); font-weight:600; }
+  .btn { white-space: nowrap; font-size: 1rem; padding: 10px 16px; border: 0; border-radius: 10px; background: var(--accent); color:var(--on-accent); font-weight:600; }
   .btn.wide { width: 100%; padding: 14px; margin-top: 14px; }
   button.small { font-size: .78rem; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
                  color: var(--muted); cursor: pointer; }
@@ -61,6 +61,9 @@
   .seg button + button { border-left: 1px solid var(--line); }
   .seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
   .seg button.on.never { background: var(--sale); color: var(--bg); }
+  .setup { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px 10px; }
+  .setup p { margin: 10px 0 6px; }
+  select { font-size: 1rem; padding: 10px; border:1px solid var(--line); border-radius: 10px; width: 100%; min-width: 0; background: var(--card); color: var(--fg); }
   .pick { color: var(--accent); font-weight: 600; }
   li.out .what .name, li.out .what .prod, li.out .price { opacity: .45; }
   li.out .prod { text-decoration: line-through; }
