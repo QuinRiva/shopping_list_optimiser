@@ -34,13 +34,45 @@
     item of its own, bought now, usually 1.</p>
 </div>
 {% else %}
-<h1>{{ item.name }} <small class="qty">usually {{ item.quantity }}{% if item.kind == "can-wait" %} · deadline {{ item.deadline_days }} days{% endif %}</small></h1>
-<form class="seg" method="post" action="{{ action }}/kind">
-  <input type="hidden" name="back" value="{{ back }}">
-  {% for k, text in (("buy-now", "Buy now"), ("can-wait", "Can wait for a sale")) %}
-    <button name="kind" value="{{ k }}" class="{{ 'on' if item.kind == k }}" {% if item.kind == k %}aria-pressed="true"{% endif %}>{{ text }}</button>
-  {% endfor %}
-</form>
+<h1>{{ item.name }}</h1>
+{% if made_here %}
+<div class="setup">
+  <p>Made here from “{{ item.name }}”. If it's really something already set up, merge it in: its products
+    go there, and “{{ item.name }}” means that item from now on.</p>
+  <form class="add" method="post" action="{{ action }}/same-as">
+    <input type="hidden" name="back" value="{{ back }}">
+    <select name="item" required><option value="">Pick an item…</option>
+      {% for n in all_items %}<option>{{ n }}</option>{% endfor %}</select>
+    <button class="btn">Same as</button>
+  </form>
+</div>
+{% endif %}
+<div class="settings">
+  <form class="seg" method="post" action="{{ action }}/settings">
+    <input type="hidden" name="back" value="{{ back }}">
+    {% for k, text in (("buy-now", "Buy now"), ("can-wait", "Can wait for a sale")) %}
+      <button name="kind" value="{{ k }}" class="{{ 'on' if item.kind == k }}" {% if item.kind == k %}aria-pressed="true"{% endif %}>{{ text }}</button>
+    {% endfor %}
+  </form>
+  <form class="row" method="post" action="{{ action }}/settings">
+    <input type="hidden" name="back" value="{{ back }}">
+    <span>Usually buy</span>
+    <span class="seg">
+      <button name="quantity" value="{{ item.quantity - 1 }}" {% if item.quantity <= 1 %}disabled{% endif %} aria-label="One fewer">−</button>
+      <b class="n">{{ item.quantity }}</b>
+      <button name="quantity" value="{{ item.quantity + 1 }}" aria-label="One more">+</button>
+    </span>
+  </form>
+  {% if item.kind == "can-wait" %}
+  <form class="row" method="post" action="{{ action }}/settings">
+    <input type="hidden" name="back" value="{{ back }}">
+    <span>Hold for a sale up to</span>
+    <input type="number" name="deadline_days" value="{{ item.deadline_days }}" min="1" max="365" inputmode="numeric">
+    <span>days</span>
+    <button class="small strong">Set</button>
+  </form>
+  {% endif %}
+</div>
 {% if said_as %}
 <div class="acts">Also means:
   {% for a in said_as %}<form method="post" action="{{ action }}/forget"><input type="hidden" name="alias" value="{{ a }}">

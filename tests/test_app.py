@@ -555,8 +555,16 @@ def test_words_not_set_up_become_an_item_or_mean_an_existing_one(conn, client):
     assert "Today's pick" in client.get("/item/Spreadable stuff").get_data(as_text=True)
 
     # kind can be changed, and survives a restart (a fresh connection)
-    client.post("/item/Spreadable stuff/kind", data={"kind": "can-wait"})
-    assert choices.find(conn, setup_file.load(), "spreadable stuff").kind == "can-wait"
+    client.post("/item/Spreadable stuff/settings", data={"kind": "can-wait"})
+    client.post("/item/Spreadable stuff/settings", data={"quantity": "3"})
+    client.post("/item/Spreadable stuff/settings", data={"deadline_days": "30"})
+    item = choices.find(conn, setup_file.load(), "spreadable stuff")
+    assert (item.kind, item.quantity, item.deadline_days) == ("can-wait", 3, 30)
+    assert client.post("/item/Spreadable stuff/settings", data={"quantity": "0"}).status_code == 400
+    assert names_on(conn, "coles")["Spreadable stuff"][0] == "Spreadable stuff"
+    line = next(l for g in lists.shopping(conn, choices.apply(conn, setup_file.load()), "coles").values()
+                for l in g if l.entry["text"] == "Spreadable stuff")
+    assert line.qty == 3
     assert choices.apply(conn, setup_file.load()).match("can of drink").name == "Soft drink"
 
     # and "same as" can be forgotten
@@ -564,3 +572,21 @@ def test_words_not_set_up_become_an_item_or_mean_an_existing_one(conn, client):
     assert names_on(conn, "coles")["Can of drink"] == (None, None)
     for path in ("/", "/shop/coles", "/shop/woolies", "/delivery", "/items", "/other"):
         assert client.get(path).status_code == 200, path
+
+
+def test_an_item_made_here_can_be_merged_into_an_existing_one(conn, client):
+    """Can of drink was made an item with Add, but it is Soft drink: merging takes Soft drink's quantity."""
+    entries.add(conn, "Can of drink", "manual")
+    client.post("/item/Can of drink/product", data={"store": "woolies", "id": "23", "do": "add"})
+    client.post("/item/Soft drink/settings", data={"quantity": "3"})
+    page = client.get("/item/Can of drink").get_data(as_text=True)
+    assert "Made here from" in page
+    r = client.post("/item/Can of drink/same-as", data={"item": "Soft drink"})
+    assert r.headers["Location"].startswith("/item/Soft%20drink")
+    line = next(l for l in lists.shopping(conn, choices.apply(conn, setup_file.load()), "woolies")["needed"]
+                if l.entry["text"] == "Can of drink")
+    assert (line.item.name, line.qty) == ("Soft drink", 3)
+    opts, _ = choices.options(conn, choices.find(conn, setup_file.load(), "soft drink"))
+    assert {o.product.id for o in opts} == {"24", "23"}                        # the added product moved over
+    assert "Made here from" not in client.get("/item/Soft drink").get_data(as_text=True)
+    assert "“can of drink” ✕" in client.get("/item/Soft drink").get_data(as_text=True)

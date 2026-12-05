@@ -84,7 +84,9 @@ def _base(conn, setup):
     out = []
     for item in items:
         r = settings.get(normalise(item.name))
-        out.append(replace(item, kind=r["kind"]) if r and r["kind"] else item)
+        if r:
+            item = replace(item, **{k: r[k] for k in ("kind", "quantity", "deadline_days") if r[k] is not None})
+        out.append(item)
     return out
 
 
@@ -113,6 +115,11 @@ def find(conn, setup, name):
     base = {normalise(i.name): i for i in _base(conn, setup)}
     item = base.get(normalise(name)) or apply(conn, setup).match(name)
     return item and base[normalise(item.name)]
+
+
+def made_in_app(conn, item):
+    return bool(conn.execute("SELECT 1 FROM item_settings WHERE item = ? AND created = 1",
+                             (normalise(item.name),)).fetchone())
 
 
 def app_aliases(conn, item):
@@ -195,9 +202,16 @@ def create(conn, name):
 
 
 def same_as(conn, words, item):
-    """Words that mean an existing item from now on."""
+    """Words that mean an existing item from now on. If the words were made an item in the app, it is merged
+    into `item`: its added products move there and its own settings go."""
+    k, target = normalise(words), normalise(item.name)
     with conn:
-        conn.execute("INSERT OR REPLACE INTO aliases VALUES (?, ?, ?)", (normalise(words), normalise(item.name), now().isoformat()))
+        if conn.execute("SELECT 1 FROM item_settings WHERE item = ? AND created = 1", (k,)).fetchone():
+            conn.execute("INSERT OR IGNORE INTO product_rules SELECT ?, store, product_id, name, added, never, at "
+                         "FROM product_rules WHERE item = ? AND added = 1", (target, k))
+            for t in ("product_rules", "brand_rules", "item_settings"):
+                conn.execute(f"DELETE FROM {t} WHERE item = ?", (k,))
+        conn.execute("INSERT OR REPLACE INTO aliases VALUES (?, ?, ?)", (k, target, now().isoformat()))
 
 
 def forget_alias(conn, words):
@@ -205,10 +219,17 @@ def forget_alias(conn, words):
         conn.execute("DELETE FROM aliases WHERE alias = ?", (normalise(words),))
 
 
-def set_kind(conn, item, kind):
-    if kind not in ("buy-now", "can-wait"):
-        raise ValueError(kind)
+def set_settings(conn, item, **values):
+    """Change an item's kind, usual quantity or deadline (over setup.yaml's)."""
+    if "kind" in values and values["kind"] not in ("buy-now", "can-wait"):
+        raise ValueError(values["kind"])
+    for col in ("quantity", "deadline_days"):
+        if col in values and not 1 <= int(values[col]) <= 365:
+            raise ValueError(f"{col} {values[col]}")
     with conn:
         conn.execute("INSERT OR IGNORE INTO item_settings(item, name, created, kind, at) VALUES (?, ?, 0, NULL, ?)",
                      (normalise(item.name), item.name, now().isoformat()))
-        conn.execute("UPDATE item_settings SET kind = ?, at = ? WHERE item = ?", (kind, now().isoformat(), normalise(item.name)))
+        for col, v in values.items():
+            if col in ("kind", "quantity", "deadline_days"):
+                conn.execute(f"UPDATE item_settings SET {col} = ?, at = ? WHERE item = ?",
+                             (v, now().isoformat(), normalise(item.name)))

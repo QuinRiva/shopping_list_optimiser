@@ -73,7 +73,9 @@ CREATE TABLE IF NOT EXISTS item_settings(
   name TEXT NOT NULL,           -- as shown
   created INTEGER NOT NULL,
   kind TEXT,                    -- buy-now | can-wait, or NULL for setup.yaml's
-  at TEXT NOT NULL
+  at TEXT NOT NULL,
+  quantity INTEGER,             -- usual quantity, or NULL for setup.yaml's
+  deadline_days INTEGER         -- can-wait deadline, or NULL for setup.yaml's
 );
 -- "Same as": words (normalised) that mean an existing item, e.g. "can of drink" -> Soft drink.
 CREATE TABLE IF NOT EXISTS aliases(
@@ -91,6 +93,10 @@ def connect(path=None):
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.executescript(SCHEMA)
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(item_settings)")}
+    for col in ("quantity", "deadline_days"):          # added after the table was first made
+        if col not in cols:
+            conn.execute(f"ALTER TABLE item_settings ADD COLUMN {col} INTEGER")
     return conn
 
 

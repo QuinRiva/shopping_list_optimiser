@@ -64,6 +64,13 @@
   .setup { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px 10px; }
   .setup p { margin: 10px 0 6px; }
   select { font-size: 1rem; padding: 10px; border:1px solid var(--line); border-radius: 10px; width: 100%; min-width: 0; background: var(--card); color: var(--fg); }
+  .setup + .settings { margin-top: 14px; }
+  .settings { display:flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .settings .row { display:flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .seg .n { display:inline-block; min-width: 40px; text-align: center; align-self: center; }
+  .seg button:disabled { color: var(--muted); opacity: .5; }
+  .settings input[type=number] { width: 72px; font-size: 1rem; padding: 8px; border:1px solid var(--line); border-radius: 10px;
+                                 background: var(--card); color: var(--fg); }
   .pick { color: var(--accent); font-weight: 600; }
   li.out .what .name, li.out .what .prod, li.out .price { opacity: .45; }
   li.out .prod { text-decoration: line-through; }

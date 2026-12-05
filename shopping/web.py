@@ -167,8 +167,9 @@ def item_page(name):
                            for p in ps], total)
     current = current_setup(c)
     return render_template("item.html", item=item, new=new, picks=picks, brands=brands, q=q, results=results,
+                           made_here=choices.made_in_app(c, item),
                            suggest=suggestions(current, item.name) if new else [],
-                           all_items=sorted(i.name for i in current.items) if new else [],
+                           all_items=sorted(i.name for i in current.items if i.name != item.name),
                            said_as=choices.app_aliases(c, item),
                            back=safe_back(request.args.get("back")), back_label=back_label(request.args.get("back")),
                            margin=f"{item.upgrade_margin:.0%}",
@@ -235,12 +236,15 @@ def item_forget(name):
     return back_to_item(item)
 
 
-@app.post("/item/<path:name>/kind")
-def item_kind(name):
+@app.post("/item/<path:name>/settings")
+def item_settings(name):
+    """Buy now / can wait, usual quantity and deadline."""
     item = find_item(name)
-    if request.form.get("kind") not in ("buy-now", "can-wait"):
+    values = {k: request.form[k] for k in ("kind", "quantity", "deadline_days") if request.form.get(k)}
+    try:
+        choices.set_settings(conn(), item, **values)
+    except ValueError:
         abort(400)
-    choices.set_kind(conn(), item, request.form["kind"])
     return back_to_item(item)
 
 

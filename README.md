@@ -36,11 +36,14 @@ rules is in `research/`.
     **Never** (not bought), **OK** (competes on unit price), **Prefer** (an upgrade: bought when at most
     20% dearer) or **Only** (no other brand at a store where this brand is listed). Each product also
     has **Never this one** (and **Allow again**); a product added from the search has **Remove**.
-  - **Buy now / Can wait for a sale** switches the item's kind.
+  - **Buy now / Can wait for a sale** switches the item's kind; **Usually buy − n +** sets the usual
+    quantity (a number said by voice still wins); **Hold for a sale up to n days** sets a can-wait
+    item's deadline.
   - **Words not set up yet** ("Corn flakes", "Can of drink", tagged *not set up* on the lists) open the
     same page: tap **Same as …** an existing item (remembered, so the words match it from now on; shown
     on that item's page as "Also means", with ✕ to forget it), or find the product and tap **Add**,
-    which makes a new item (bought now, usually 1).
+    which makes a new item (bought now, usually 1). An item made that way can still be merged into an
+    existing one later (**Same as** on its page): its products move there.
   - These choices are kept in the app's database, on top of `setup.yaml` (which the app never writes),
     keyed by item name, brand and product id, so they survive a re-draft of the file. They change the
     Coles, Woolworths and delivery lists straight away.
