@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "icons.html" import cart %}
 {% block title %}Other shops{% endblock %}
 {% block body %}
 <nav><a href="/">← List</a></nav>
@@ -19,7 +20,7 @@
       <form method="post" action="/other-shops">
         <input type="hidden" name="id" value="{{ e.id }}"><input type="hidden" name="other" value="0">
         <input type="hidden" name="back" value="/other">
-        <button class="small">Back to supermarket</button>
+        <button class="ico" title="Back to supermarket" aria-label="Back to supermarket">{{ cart() }}</button>
       </form>
     </li>
   {% endfor %}</ul>
@@ -27,5 +28,5 @@
   <div class="empty">Nothing for the pharmacy, vet or other shops.</div>
 {% endfor %}
 <p class="status">Items set up with <code>where:</code> in setup.yaml come here, and so does anything moved with
-“Not a supermarket thing”; the app remembers that name for next time.</p>
+the crossed-out trolley (“Not a supermarket thing”); the app remembers that name for next time. The trolley puts it back on the supermarket lists.</p>
 {% endblock %}
