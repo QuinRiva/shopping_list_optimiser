@@ -71,6 +71,11 @@
   .seg button:disabled { color: var(--muted); opacity: .5; }
   .settings input[type=number] { width: 72px; font-size: 1rem; padding: 8px; border:1px solid var(--line); border-radius: 10px;
                                  background: var(--card); color: var(--fg); }
+  .side { display:flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+  button.ico { display:inline-flex; align-items:center; justify-content:center; gap: 4px; height: 36px; min-width: 36px; padding: 0 8px;
+               border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--muted); font-size: .75rem; cursor: pointer; }
+  a.unm { display:inline-flex; align-items:center; vertical-align: -2px; padding: 3px 5px; border-radius: 8px;
+          background: var(--unm-bg); color: var(--unm-fg); text-decoration: none; }
   .pick { color: var(--accent); font-weight: 600; }
   li.out .what .name, li.out .what .prod, li.out .price { opacity: .45; }
   li.out .prod { text-decoration: line-through; }
