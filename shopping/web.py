@@ -69,6 +69,7 @@ def shop(store):
     c = conn()
     groups = lists.shopping(c, current_setup(c), store)
     return render_template("shop.html", store=store, label=config.STORES[store], groups=groups,
+                           unset=any(l.item is None for ls in groups.values() for l in ls),
                            names=lists.GROUPS, st=page_status(c))
 
 

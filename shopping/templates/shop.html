@@ -12,6 +12,9 @@
     <div class="empty">{{ {"needed": "Nothing needed.", "grab": "Nothing on the list is on special here.", "holding": "Nothing held back."}[g] }}</div>
   {% endif %}
 {% endfor %}
+{% if unset %}
+<p class="status"><span class="key"></span> Not set up yet: tap the name to set it up.</p>
+{% endif %}
 <form class="add" method="post" action="/add">
   <input type="hidden" name="back" value="{{ request.full_path }}">
   <input type="text" name="text" placeholder="Add an item" autocomplete="off">

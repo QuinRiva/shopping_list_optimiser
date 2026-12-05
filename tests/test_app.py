@@ -538,7 +538,7 @@ def test_words_not_set_up_become_an_item_or_mean_an_existing_one(conn, client):
     entries.add(conn, "Spreadable stuff", "manual")
     entries.add(conn, "Can of drink", "manual")
     page = client.get("/shop/coles").get_data(as_text=True)
-    assert 'href="/item/Can%20of%20drink?back=' in page and "Not set up yet: tap to set up" in page and "Not a supermarket thing" in page
+    assert 'href="/item/Can%20of%20drink?back=' in page and 'class="unset"' in page and "Not set up yet: tap the name" in page and "Not a supermarket thing" in page
 
     # "Can of drink" is Soft drink: suggested, and remembered for next time
     page = client.get("/item/Can%20of%20drink?back=/shop/coles").get_data(as_text=True)

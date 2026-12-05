@@ -1,8 +1,8 @@
 {# One list line: tick button, item, product and price. Expects `l` (a lists.Line) and `how`. #}
-{% from "icons.html" import store, unset %}
+{% from "icons.html" import notcart %}
 {% set o = l.offer %}
 {% set href = "/item/" ~ (l.item.name if l.item else l.entry.text)|urlencode ~ "?back=" ~ request.full_path|urlencode %}
-<li>
+<li{% if not l.item %} class="unset" title="Not set up yet: tap the name to set it up"{% endif %}>
   <form class="tickform" method="post" action="/tick">
     <input type="hidden" name="id" value="{{ l.entry.id }}">
     <input type="hidden" name="how" value="{{ how }}">
@@ -12,7 +12,6 @@
   <div class="what">
     <div class="name"><a class="item" href="{{ href }}">{{ l.item.name if l.item else l.entry.text }}</a>
       {% if l.qty > 1 %}<span class="qty">× {{ l.qty }}</span>{% endif %}
-      {% if not l.item %}{{ unset(href) }}{% endif %}
       {% if l.offer and l.offer.on_sale %}<span class="tag">{{ "%.0f"|format(l.offer.saving * 100) }}% off</span>{% endif %}
     </div>
     {% if l.offer %}<div class="prod"><a class="plain" href="{{ href }}">{{ l.offer.name }}{% if l.offer.size %} {{ l.offer.size }}{% endif %}</a>
@@ -29,7 +28,7 @@
     <form method="post" action="/other-shops">
       <input type="hidden" name="id" value="{{ l.entry.id }}"><input type="hidden" name="other" value="1">
       <input type="hidden" name="back" value="{{ request.full_path }}">
-      <button class="ico" title="Not a supermarket thing: move to Other shops" aria-label="Not a supermarket thing: move to Other shops">{{ store() }}<span>Elsewhere</span></button>
+      <button class="ico" title="Not a supermarket thing: move to Other shops" aria-label="Not a supermarket thing: move to Other shops">{{ notcart() }}</button>
     </form>
   </div>
 </li>
